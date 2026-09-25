@@ -1,0 +1,28 @@
+# Secrets & Environment variables
+.env
+*.env.local
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# Temporary & proof artifacts
+proof_screenshots/
+latest_email_proof.html
+*.csv
+*.json
+!AITMPL_CATALOG.json
+!monitor_state.json
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store

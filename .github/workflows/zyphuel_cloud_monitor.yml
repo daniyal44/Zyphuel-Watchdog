@@ -1,0 +1,57 @@
+name: Zyphuel 24/7 Autonomous Watchdog
+
+on:
+  # Schedule: Every 18 minutes = 80 runs per 24 hours
+  schedule:
+    - cron: '*/18 * * * *'
+  # Allow manual trigger at any time from GitHub UI
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-and-report:
+    name: Inspect All Pages, Scroll & Send Email Proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright python-dotenv aiohttp
+
+      - name: Install Playwright Chromium with OS Dependencies
+        run: |
+          playwright install --with-deps chromium
+
+      - name: Run Zyphuel Watchdog Inspection Cycle
+        env:
+          SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL || 'm.daniyalkhan490@gmail.com' }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+        run: |
+          python zyphuel_auto_monitor.py --single-run
+
+      - name: Archive Proof Screenshots & HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: watchdog-proof-${{ github.run_id }}
+          path: |
+            proof_screenshots/
+            latest_email_proof.html
+            monitor_state.json
+          retention-days: 14
