@@ -48,21 +48,32 @@ except ImportError:
 # ----------------------------------------------------------------------
 BASE_URL = "https://zyphuel.netlify.app"
 
-PAGE_PATHS = [
-    "/",
-    "/services",
-    "/service",
-    "/about",
-    "/blog",
-    "/blog/download-zyphuel-apk-guide",
-    "/blog/future-of-fuel-delivery-lahore",
-    "/blog/generator-diesel-lpg-delivery-lahore",
-    "/blog/generator-refueling-services-lahore",
-    "/blog/iot-telemetry-fuel-delivery",
-    "/blog/zyphuel-calibrated-telemetry-fleet",
-    "/contact",
-    "/download",
-]
+try:
+    from config import PAGE_ROUTES
+    PAGE_PATHS = [r["path"] for r in PAGE_ROUTES]
+except ImportError:
+    PAGE_PATHS = [
+        "/",
+        "/order/",
+        "/services/",
+        "/about/",
+        "/download/",
+        "/contact/",
+        "/blog/",
+        "/sitemap/",
+        "/privacy/",
+        "/terms/",
+        "/blog/future-of-fuel-delivery-lahore/",
+        "/blog/download-zyphuel-apk-guide/",
+        "/blog/generator-refueling-services-lahore/",
+        "/blog/generator-diesel-lpg-delivery-lahore/",
+        "/blog/iot-telemetry-fuel-delivery/",
+        "/blog/zyphuel-calibrated-telemetry-fleet/",
+        "/404.html",
+        "/sitemap.xml",
+        "/robots.txt",
+        "/feed.xml"
+    ]
 
 # Realistic Search Terms for Zyphuel
 SEARCH_TERMS = [
@@ -420,7 +431,7 @@ def analyze_and_report(collector: TestCollector, total_duration: float, export_c
         reasons.append(f"🛡️ {len(rate_limited)} HTTP 429 (Rate Limited) requests. Netlify WAF / anti-DDoS throttled requests safely. The site DID NOT crash, but rate protection engaged.")
 
     if len(client_errs) > 0:
-        reasons.append(f"ℹ️ {len(client_errs)} HTTP 4xx Client Error(s) detected (e.g. 404 Not Found on '/service' vs '/services'). This is a route typo on the client side, not a server crash.")
+        reasons.append(f"ℹ️ {len(client_errs)} HTTP 4xx Client Error(s) detected. Check target route URLs.")
 
     if not reasons and len(successful) == total_reqs:
         reasons.append("✅ 100% of requests served successfully. Zyphuel's Netlify Edge CDN handles this concurrent load with zero packet drop.")

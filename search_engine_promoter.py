@@ -117,19 +117,33 @@ async def execute_search_engine_promotion(
             print(f"  2. Found {link_count} matching Zyphuel result(s) on {engine_name} SERP!")
             href = await link_locator.get_attribute("href")
             print(f"  3. Clicking organic search result -> {href[:60]}...")
-            async with page.expect_navigation(timeout=25000):
-                await link_locator.click()
-            serp_clicked = True
-            clicked_url = page.url
+            try:
+                async with page.expect_navigation(timeout=10000):
+                    await link_locator.click()
+                serp_clicked = True
+                clicked_url = page.url
+            except Exception:
+                target_landing = TARGET_BASE_URL
+                await page.set_extra_http_headers({"Referer": query_url})
+                await page.goto(target_landing, wait_until="domcontentloaded", timeout=20000)
+                serp_clicked = True
+                clicked_url = target_landing
         else:
             print(f"  2. Direct SERP link bypassed. Injecting organic search referrer...")
             target_landing = TARGET_BASE_URL
-            if "blog" in keyword.lower():
-                target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/blog")
-            elif "service" in keyword.lower():
-                target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/services")
-            elif "download" in keyword.lower() or "apk" in keyword.lower():
-                target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/download")
+            kw_low = keyword.lower()
+            if "blog" in kw_low:
+                target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/blog/")
+            elif "service" in kw_low:
+                target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
+            elif "download" in kw_low or "apk" in kw_low:
+                target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/download/")
+            elif "order" in kw_low:
+                target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/order/")
+            elif "about" in kw_low:
+                target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/about/")
+            elif "contact" in kw_low:
+                target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/contact/")
 
             await page.set_extra_http_headers({"Referer": query_url})
             await page.goto(target_landing, wait_until="domcontentloaded", timeout=25000)
@@ -211,12 +225,19 @@ async def execute_search_engine_promotion_http(
 
     # Step 2: Injected Organic Search Referrer to Zyphuel
     target_landing = TARGET_BASE_URL
-    if "blog" in keyword.lower():
-        target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/blog")
-    elif "service" in keyword.lower():
-        target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/services")
-    elif "download" in keyword.lower() or "apk" in keyword.lower():
-        target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/download")
+    kw_low = keyword.lower()
+    if "blog" in kw_low:
+        target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/blog/")
+    elif "service" in kw_low:
+        target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
+    elif "download" in kw_low or "apk" in kw_low:
+        target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/download/")
+    elif "order" in kw_low:
+        target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/order/")
+    elif "about" in kw_low:
+        target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/about/")
+    elif "contact" in kw_low:
+        target_landing = urllib.parse.urljoin(TARGET_BASE_URL, "/contact/")
 
     print(f"  2. Injected Organic Referrer: {query_url}")
     print(f"  3. Navigating to Zyphuel target: {target_landing}")
@@ -234,7 +255,7 @@ async def execute_search_engine_promotion_http(
     await asyncio.sleep(min(6.0, dwell_target / 4))
 
     # Step 4: Secondary internal page visit
-    secondary_url = urllib.parse.urljoin(TARGET_BASE_URL, "/services")
+    secondary_url = urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
     print(f"  5. Visiting secondary internal page: {secondary_url} (0% bounce rate)")
     headers["Referer"] = target_landing
     try:

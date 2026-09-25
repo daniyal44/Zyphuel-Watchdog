@@ -17,8 +17,9 @@ Enterprise-grade autonomous monitoring and organic search engine promotion suite
    - Visits internal links to create multi-page sessions with **0% bounce rate**.
 
 2. **📑 360° Site Health & Route Inspection:**
-   - Inspects all 12 Zyphuel pages + simulated search endpoints.
-   - Monitors response latency, HTTP status codes (2xx, 4xx, 5xx), and network stability.
+   - Inspects all 17 Zyphuel pages (10 Main Pages + 6 Dedicated Blog Articles + 1 404 Handler) + 3 Technical Feeds (XML Sitemap, Robots.txt, RSS 2.0 Feed) + simulated search endpoints.
+   - Built-in strict deduplication engine guarantees 0% duplicate routes.
+   - Monitors response latency, HTTP status codes (2xx, 4xx, 5xx), and JavaScript console errors.
 
 3. **⏰ 80 Runs Per Day (Every 18 Minutes):**
    - Scheduled on an exact 18-minute recurring interval.

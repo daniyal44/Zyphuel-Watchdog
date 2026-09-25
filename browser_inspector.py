@@ -52,20 +52,23 @@ except ImportError:
 # ----------------------------------------------------------------------
 async def smooth_scroll_and_read(page) -> int:
     """Simulates realistic human reading by progressive scrolling and dwelling."""
-    total_height = await page.evaluate("() => document.body.scrollHeight")
-    current_pos = 0
+    try:
+        total_height = await page.evaluate("() => document.body ? document.body.scrollHeight : 0")
+        current_pos = 0
 
-    while current_pos < total_height:
-        step = random.randint(SCROLL_STEP_PX_MIN, SCROLL_STEP_PX_MAX)
-        current_pos += step
-        await page.evaluate(f"window.scrollTo({{ top: {current_pos}, behavior: 'smooth' }});")
-        await asyncio.sleep(random.uniform(SCROLL_PAUSE_MIN, SCROLL_PAUSE_MAX))
-        total_height = await page.evaluate("() => document.body.scrollHeight")
+        while current_pos < total_height:
+            step = random.randint(SCROLL_STEP_PX_MIN, SCROLL_STEP_PX_MAX)
+            current_pos += step
+            await page.evaluate(f"window.scrollTo({{ top: {current_pos}, behavior: 'smooth' }});")
+            await asyncio.sleep(random.uniform(SCROLL_PAUSE_MIN, SCROLL_PAUSE_MAX))
+            total_height = await page.evaluate("() => document.body ? document.body.scrollHeight : 0")
 
-    await asyncio.sleep(READ_DWELL_SECONDS)
-    await page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' });")
-    await asyncio.sleep(0.4)
-    return total_height
+        await asyncio.sleep(READ_DWELL_SECONDS)
+        await page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' });")
+        await asyncio.sleep(0.3)
+        return total_height
+    except Exception:
+        return 0
 
 async def inspect_single_target(
     context,
@@ -105,10 +108,14 @@ async def inspect_single_target(
         status_code = response.status if response else 200
         page_title = await page.title()
 
-        # Stepped human scrolling & reading simulation
-        await smooth_scroll_and_read(page)
+        # Stepped human scrolling & reading simulation (HTML pages only)
+        is_feed = req_type == "Technical Feed" or url.endswith(('.xml', '.txt'))
+        if not is_feed:
+            await smooth_scroll_and_read(page)
+        else:
+            await asyncio.sleep(0.3)
 
-        if should_capture_screenshot:
+        if should_capture_screenshot and not is_feed:
             SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
             safe_name = name.lower().replace(" ", "_").replace("/", "_").replace("'", "")[:25]
             sc_filename = f"proof_{run_tag}_{safe_name}.png"
@@ -189,7 +196,7 @@ async def run_playwright_suite(
         targets = []
         for p_route in PAGE_ROUTES:
             full_url = urllib.parse.urljoin(TARGET_BASE_URL, p_route["path"])
-            targets.append({"url": full_url, "name": p_route["name"], "type": "Page"})
+            targets.append({"url": full_url, "name": p_route["name"], "type": p_route.get("type", "Page")})
 
         for _ in range(2):
             kw = random.choice(SEARCH_KEYWORDS)
@@ -263,7 +270,7 @@ async def run_aiohttp_suite(
         targets = []
         for p_route in PAGE_ROUTES:
             full_url = urllib.parse.urljoin(TARGET_BASE_URL, p_route["path"])
-            targets.append({"url": full_url, "name": p_route["name"], "type": "Page"})
+            targets.append({"url": full_url, "name": p_route["name"], "type": p_route.get("type", "Page")})
 
         for _ in range(2):
             kw = random.choice(SEARCH_KEYWORDS)
