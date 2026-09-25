@@ -51,27 +51,42 @@ def build_html_report(
     # SEO Promotion Card HTML
     seo_card_html = ""
     if seo_summary:
-        engine = seo_summary.get("engine", "Google")
-        keyword = seo_summary.get("keyword", "Zyphuel")
-        dwell = seo_summary.get("dwell_time_sec", 0.0)
-        multi = "2 Pages Read (0% Bounce)" if seo_summary.get("secondary_url") else "Single Page Deep Read"
-        click_type = "✅ Direct SERP Click" if seo_summary.get("serp_clicked") else "✅ Organic Referrer Injected"
+        promos = seo_summary.get("all_promotions", [seo_summary])
+        items_html = ""
+        for p in promos:
+            engine = p.get("engine", "Google")
+            keyword = p.get("keyword", "Zyphuel")
+            category = p.get("category", "Search Signal")
+            dwell = p.get("dwell_time_sec", 0.0)
+            multi = "2 Pages Read (0% Bounce)" if p.get("secondary_url") else "Single Page Deep Read"
+            click_type = "✅ Direct SERP Click" if p.get("serp_clicked") else "✅ Injected Organic Referrer"
+            landing = p.get("landing_url", TARGET_BASE_URL)
+
+            items_html += f"""
+            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 12px 14px; margin-top: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                    <span style="font-weight: 700; font-size: 14px; color: #ffffff;">{engine}: "{keyword}"</span>
+                    <span style="background: rgba(165,180,252,0.25); color: #c7d2fe; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600;">{category}</span>
+                </div>
+                <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px;">
+                    <span style="background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 4px;">🎯 {click_type}</span>
+                    <span style="background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 4px;">⏱️ Dwell Time: {dwell:.1f}s</span>
+                    <span style="background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 4px;">📉 {multi}</span>
+                </div>
+                <div style="font-size: 11px; color: #a5b4fc; margin-top: 6px; word-break: break-all;">
+                    ➔ Landing: {landing}
+                </div>
+            </div>
+            """
 
         seo_card_html = f"""
         <div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color: #ffffff; border-radius: 10px; padding: 18px 20px; margin-bottom: 22px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
             <div style="font-size: 11px; text-transform: uppercase; color: #a5b4fc; font-weight: 700; letter-spacing: 0.5px;">
-                🚀 Organic Search Engine & Google Promotion Activity
+                🚀 Algorithmic Search Engine & Google Rank Promotion ({len(promos)} Queries This Run)
             </div>
-            <div style="font-size: 16px; font-weight: 700; margin-top: 4px;">
-                Engine: {engine} &nbsp;|&nbsp; Target Query: "{keyword}"
-            </div>
-            <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px;">
-                <span style="background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 6px;">🎯 {click_type}</span>
-                <span style="background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 6px;">⏱️ Dwell Time: {dwell:.1f}s</span>
-                <span style="background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 6px;">📉 Multi-Page Depth: {multi}</span>
-            </div>
-            <div style="font-size: 11px; color: #c7d2fe; margin-top: 8px;">
-                Generated genuine organic search engine click-through signals and human reading dwell time to boost Google ranking algorithms.
+            {items_html}
+            <div style="font-size: 11px; color: #c7d2fe; margin-top: 10px;">
+                Simulating genuine multi-tier search queries, deep human reading dwell time (15–28s), and 0% bounce rate to boost Google, Gemini AI Overviews, and Bing organic rankings.
             </div>
         </div>
         """

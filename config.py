@@ -223,44 +223,197 @@ SEARCH_ENDPOINTS = [
 # ----------------------------------------------------------------------
 # Organic Search Engine & Google Promotion Settings
 # ----------------------------------------------------------------------
-SEO_KEYWORDS = [
+
+# Tier 1: Brand Authority & Entity Recognition (Google NavBoost & Knowledge Graph)
+SEO_BRAND_KEYWORDS = [
     "Zyphuel",
     "Zyphuel fuel delivery",
     "Zyphuel Lahore",
+    "Zyphuel Pakistan",
+    "Zyphuel doorstep fuel delivery",
     "Zyphuel generator diesel",
+    "Zyphuel online fuel booking",
+    "Zyphuel order portal",
     "Zyphuel apk download guide",
-    "generator refueling services Lahore Zyphuel",
-    "diesel delivery Lahore Zyphuel",
-    "Zyphuel iot telemetry fuel delivery",
+    "Zyphuel app android",
+    "Zyphuel Muhammad Daniyal",
+    "Zyphuel CEO Muhammad Daniyal Lahore",
     "Zyphuel calibrated telemetry fleet",
+    "Zyphuel IoT fuel telemetry",
     "Zyphuel blog fuel delivery",
-    "Zyphuel order fuel portal",
-    "Zyphuel doorstep delivery Lahore",
-    "Zyphuel emergency fuel delivery",
-    "Zyphuel sitemap lahore"
+    "Zyphuel 24/7 helpline emergency fuel",
+    "Zyphuel daily diesel rates lahore"
 ]
+
+# Tier 2: High-Intent Commercial & Industrial Refueling (Transactional Searches)
+SEO_COMMERCIAL_KEYWORDS = [
+    "doorstep diesel delivery lahore",
+    "generator diesel supply lahore",
+    "commercial generator diesel delivery lahore",
+    "industrial generator refueling services lahore",
+    "emergency petrol delivery lahore 24/7",
+    "bulk diesel supplier lahore",
+    "euro-v diesel doorstep delivery lahore",
+    "backup generator diesel refill lahore",
+    "factory generator diesel delivery lahore",
+    "hospital generator diesel supply lahore",
+    "commercial plaza diesel delivery lahore",
+    "bank branches generator refueling lahore",
+    "data center backup generator diesel lahore",
+    "sealed lpg cylinder delivery lahore",
+    "urgent diesel delivery for load shedding lahore"
+]
+
+# Tier 3: AI Recommendation & Conversational Queries (Google SGE / Gemini / GEO)
+SEO_RECOMMENDATION_AI_QUESTIONS = [
+    "which is the best doorstep fuel delivery in lahore",
+    "who delivers generator diesel to doorstep in lahore 24/7",
+    "how to get pure euro-v diesel delivered in lahore",
+    "best fuel delivery app in pakistan",
+    "how to avoid petrol pump short fueling in lahore",
+    "reliable commercial generator refueling company lahore",
+    "how does ogra daily fuel pricing reform 2026 work",
+    "how to order diesel online in lahore zyphuel",
+    "top rated generator fuel delivery service lahore",
+    "who is the founder and ceo of zyphuel lahore",
+    "fastest emergency petrol and diesel delivery lahore",
+    "is doorstep fuel delivery safe and legal in pakistan"
+]
+
+# Tier 4: Technology, IoT Telemetry & APK Features (Innovation Leadership)
+SEO_TECH_INNOVATION_KEYWORDS = [
+    "calibrated positive displacement flow meters diesel lahore",
+    "cloud telemetry fuel tank monitoring pakistan",
+    "iot fuel level sensors generator lahore",
+    "anti short fueling calibrated fuel delivery lahore",
+    "daily fuel price sync app pakistan ogra",
+    "gps auto pinning fuel dispatch lahore",
+    "biometric fuel authentication app zyphuel",
+    "smart mobile energy logistics lahore",
+    "download zyphuel apk direct android",
+    "zyphuel telemetry flow meter vs pump short fueling"
+]
+
+# Tier 5: Hyper-Local Lahore Geographical Areas (Local SEO Dominance)
+SEO_LAHORE_AREAS = [
+    "DHA Lahore",
+    "Gulberg Lahore",
+    "Bahria Town Lahore",
+    "Model Town Lahore",
+    "Johar Town Lahore",
+    "Cantt Lahore",
+    "Sundar Industrial Estate",
+    "Quaid-e-Azam Industrial Estate Kot Lakhpat",
+    "Raiwind Road Lahore",
+    "Wapda Town Lahore",
+    "Faisal Town Lahore",
+    "Cavalry Ground Lahore",
+    "Garden Town Lahore",
+    "Shadman Lahore",
+    "Allama Iqbal Town Lahore",
+    "Askari Lahore",
+    "Lake City Lahore",
+    "Valencia Town Lahore"
+]
+
+SEO_GEO_INTENT_TEMPLATES = [
+    "doorstep diesel delivery in {area}",
+    "generator diesel delivery {area}",
+    "commercial generator refueling {area}",
+    "emergency fuel delivery {area}",
+    "order diesel online {area}",
+    "Zyphuel fuel delivery in {area}",
+    "best generator fuel supplier {area}",
+    "backup generator diesel refill {area}"
+]
+
+import random
+
+def generate_smart_seo_query(preferred_tier: str = None) -> Dict[str, str]:
+    """
+    Algorithmic query engine: Dynamically synthesizes high-impact search queries
+    across all 5 strategic tiers to maximize Google organic ranking & recommendation.
+    """
+    tiers = ["brand", "commercial", "recommendation", "tech", "geo"]
+    chosen_tier = preferred_tier if preferred_tier in tiers else random.choice(tiers)
+    
+    if chosen_tier == "brand":
+        query = random.choice(SEO_BRAND_KEYWORDS)
+        category = "Brand Authority"
+        target_hint = "home"
+    elif chosen_tier == "commercial":
+        query = random.choice(SEO_COMMERCIAL_KEYWORDS)
+        category = "Commercial / Transactional"
+        target_hint = "services"
+    elif chosen_tier == "recommendation":
+        query = random.choice(SEO_RECOMMENDATION_AI_QUESTIONS)
+        category = "AI Recommendation / GEO"
+        target_hint = "blog"
+    elif chosen_tier == "tech":
+        query = random.choice(SEO_TECH_INNOVATION_KEYWORDS)
+        category = "Tech & Telemetry"
+        target_hint = "tech"
+    else:  # geo
+        area = random.choice(SEO_LAHORE_AREAS)
+        tmpl = random.choice(SEO_GEO_INTENT_TEMPLATES)
+        query = tmpl.format(area=area)
+        category = f"Geo Local ({area})"
+        target_hint = "services"
+        
+    return {
+        "query": query,
+        "category": category,
+        "tier": chosen_tier,
+        "target_hint": target_hint
+    }
+
+# Master List of Primary Keywords for reference & backward compatibility
+SEO_KEYWORDS = (
+    SEO_BRAND_KEYWORDS +
+    SEO_COMMERCIAL_KEYWORDS +
+    SEO_RECOMMENDATION_AI_QUESTIONS +
+    SEO_TECH_INNOVATION_KEYWORDS
+)
 
 SEO_SEARCH_ENGINES = [
     {
-        "name": "Google",
-        "url_template": "https://www.google.com/search?q={query}",
+        "name": "Google PK",
+        "url_template": "https://www.google.com.pk/search?q={query}&gl=pk&hl=en",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Google Global",
+        "url_template": "https://www.google.com/search?q={query}&gl=pk",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Bing",
-        "url_template": "https://www.bing.com/search?q={query}",
+        "url_template": "https://www.bing.com/search?q={query}&cc=pk",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "DuckDuckGo",
         "url_template": "https://html.duckduckgo.com/html/?q={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Yahoo Search",
+        "url_template": "https://search.yahoo.com/search?p={query}",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Ecosia",
+        "url_template": "https://www.ecosia.org/search?q={query}",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
     }
 ]
 
+# Number of distinct strategic search promotions per watchdog cycle
+SEO_QUERIES_PER_CYCLE = 2
+
 # Realistic Human Reading & Dwell Time for SEO Boost
 SEO_READ_DWELL_MIN = 15  # seconds minimum to read page
-SEO_READ_DWELL_MAX = 30  # seconds maximum to simulate deep user engagement
+SEO_READ_DWELL_MAX = 28  # seconds maximum to simulate deep user engagement
 SEO_INTERNAL_LINKS_EXPLORE = 1  # clicks internal link to achieve 0% bounce rate
 
 # ----------------------------------------------------------------------

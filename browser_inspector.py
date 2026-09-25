@@ -178,13 +178,14 @@ async def run_playwright_suite(
 
         # Phase 1: Search Engine (Google/Bing) Promotion & Dwell Time
         try:
-            seo_summary, seo_screenshot = await execute_search_engine_promotion(
+            seo_summary, seo_screenshots = await execute_search_engine_promotion(
                 context=context,
                 run_number=run_number,
                 should_capture_screenshot=True
             )
-            if seo_screenshot:
-                screenshot_paths.append(seo_screenshot)
+            for sc in (seo_screenshots if isinstance(seo_screenshots, list) else [seo_screenshots]):
+                if sc and sc not in screenshot_paths:
+                    screenshot_paths.append(sc)
         except Exception as e:
             print(f"[-] Note on SEO promotion phase: {e}")
 
