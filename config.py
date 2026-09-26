@@ -245,7 +245,21 @@ SEO_BRAND_KEYWORDS = [
     "Zyphuel daily diesel rates lahore"
 ]
 
-# Tier 2: High-Intent Commercial & Industrial Refueling (Transactional Searches)
+# Tier 2: Zyphuel Dedicated Blog Articles & Deep Content (Topical Authority)
+SEO_ARTICLE_KEYWORDS = [
+    "Zyphuel generator refueling services lahore",
+    "Zyphuel industrial generator euro-v diesel logistics",
+    "Zyphuel daily fuel pricing ogra 2026 reform lahore",
+    "Zyphuel download apk guide android",
+    "Zyphuel generator diesel sealed LPG cylinder delivery lahore",
+    "Zyphuel combating pump short fueling telemetry flow meters",
+    "Zyphuel founder and ceo muhammad daniyal lahore",
+    "Zyphuel calibrated telemetry fleet lahore",
+    "Zyphuel commercial generator diesel delivery blog",
+    "Zyphuel IoT cloud fuel tank monitoring lahore"
+]
+
+# Tier 3: High-Intent Commercial & Industrial Refueling (Transactional Searches)
 SEO_COMMERCIAL_KEYWORDS = [
     "doorstep diesel delivery lahore",
     "generator diesel supply lahore",
@@ -332,15 +346,19 @@ import random
 def generate_smart_seo_query(preferred_tier: str = None) -> Dict[str, str]:
     """
     Algorithmic query engine: Dynamically synthesizes high-impact search queries
-    across all 5 strategic tiers to maximize Google organic ranking & recommendation.
+    across all strategic tiers to maximize Google organic ranking & recommendation.
     """
-    tiers = ["brand", "commercial", "recommendation", "tech", "geo"]
+    tiers = ["brand", "article", "commercial", "recommendation", "tech", "geo"]
     chosen_tier = preferred_tier if preferred_tier in tiers else random.choice(tiers)
     
     if chosen_tier == "brand":
         query = random.choice(SEO_BRAND_KEYWORDS)
         category = "Brand Authority"
         target_hint = "home"
+    elif chosen_tier == "article":
+        query = random.choice(SEO_ARTICLE_KEYWORDS)
+        category = "Zyphuel Article Authority"
+        target_hint = "blog"
     elif chosen_tier == "commercial":
         query = random.choice(SEO_COMMERCIAL_KEYWORDS)
         category = "Commercial / Transactional"
@@ -370,6 +388,7 @@ def generate_smart_seo_query(preferred_tier: str = None) -> Dict[str, str]:
 # Master List of Primary Keywords for reference & backward compatibility
 SEO_KEYWORDS = (
     SEO_BRAND_KEYWORDS +
+    SEO_ARTICLE_KEYWORDS +
     SEO_COMMERCIAL_KEYWORDS +
     SEO_RECOMMENDATION_AI_QUESTIONS +
     SEO_TECH_INNOVATION_KEYWORDS

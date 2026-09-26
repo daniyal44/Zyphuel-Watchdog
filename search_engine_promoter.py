@@ -276,9 +276,9 @@ async def execute_search_engine_promotion(
     1. Query 1: Direct Brand & Entity Authority Boost (Google NavBoost)
     2. Query 2: High-Intent Commercial / AI Question / Geo Targeted Query
     """
-    # Generate 2 balanced queries across different tiers
+    # Generate 2 balanced queries: Zyphuel Brand + Zyphuel Articles & High-Intent Searches
     q1 = generate_smart_seo_query(preferred_tier="brand")
-    other_tiers = ["commercial", "recommendation", "tech", "geo"]
+    other_tiers = ["article", "article", "commercial", "recommendation", "tech", "geo"]
     q2 = generate_smart_seo_query(preferred_tier=random.choice(other_tiers))
     
     queries = [q1, q2]
