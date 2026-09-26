@@ -9,7 +9,7 @@ set TASK_NAME=ZyphuelAutonomousWatchdog
 set SCRIPT_DIR=%~dp0
 set PYTHON_EXE=python.exe
 
-schtasks /create /tn "%TASK_NAME%" /tr "\"%PYTHON_EXE%\" \"%SCRIPT_DIR%zyphuel_auto_monitor.py\" --single-run" /sc minute /mo 18 /f
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$action = New-ScheduledTaskAction -Execute 'python.exe' -Argument 'zyphuel_auto_monitor.py --single-run' -WorkingDirectory '%SCRIPT_DIR%'; $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 18); $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew; Register-ScheduledTask -TaskName '%TASK_NAME%' -Action $action -Trigger $trigger -Settings $settings -Force"
 
 if %ERRORLEVEL% equ 0 (
     echo [OK] Windows Scheduled Task successfully registered!
