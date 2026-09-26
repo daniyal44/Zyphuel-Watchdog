@@ -14,6 +14,7 @@ import asyncio
 import argparse
 from datetime import datetime, date
 from pathlib import Path
+from typing import Dict, Any, List, Optional
 
 # Ensure UTF-8 output on Windows consoles
 if hasattr(sys.stdout, "reconfigure"):
@@ -144,20 +145,27 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
         traceback.print_exc()
         return False
 
-async def daemon_loop(interval: int, headless: bool):
+async def daemon_loop(interval: int, headless: bool, max_cycles: Optional[int] = None):
     """Continuous 24/7 background scheduler loop."""
     print("\n" + "=" * 76)
     print("🚀 ZYPHUEL 24/7 AUTONOMOUS WATCHDOG & SEO PROMOTER STARTED")
     print(f"⏱️  Interval       : Every {interval} seconds (~{interval // 60} minutes)")
     print(f"🔄 Daily Target   : {RUNS_PER_DAY} runs per 24 hours")
+    if max_cycles:
+        print(f"🎯 Cycles Limit   : Running {max_cycles} cycles in this session")
     print(f"📧 Proof Delivery : {RECIPIENT_EMAIL}")
-    print("Press Ctrl+C to terminate.")
     print("=" * 76 + "\n")
 
+    cycle_count = 0
     while True:
         cycle_start = time.time()
         await execute_monitor_cycle(headless=headless)
-        
+        cycle_count += 1
+
+        if max_cycles and cycle_count >= max_cycles:
+            print(f"\n🏁 Completed all {max_cycles} scheduled cycles for this session. Exiting cleanly.")
+            break
+
         elapsed = time.time() - cycle_start
         sleep_time = max(5, interval - elapsed)
         
@@ -190,6 +198,7 @@ Examples:
     parser.add_argument("--daemon", action="store_true", help="Run continuously every 18 minutes (80 times per day)")
     parser.add_argument("--no-headless", action="store_true", help="Show visible browser window during execution")
     parser.add_argument("--interval", type=int, default=INTERVAL_SECONDS, help=f"Custom interval in seconds (default: {INTERVAL_SECONDS}s = 18 mins)")
+    parser.add_argument("--max-cycles", type=int, default=None, help="Maximum number of cycles to execute before terminating")
 
     args = parser.parse_args()
 
@@ -197,7 +206,7 @@ Examples:
 
     if args.daemon:
         try:
-            asyncio.run(daemon_loop(interval=args.interval, headless=headless))
+            asyncio.run(daemon_loop(interval=args.interval, headless=headless, max_cycles=args.max_cycles))
         except KeyboardInterrupt:
             print("\n🛑 Watchdog daemon stopped by user.")
     else:

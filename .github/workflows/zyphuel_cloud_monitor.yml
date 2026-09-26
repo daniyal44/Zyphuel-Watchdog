@@ -1,10 +1,10 @@
 name: Zyphuel 24/7 Autonomous Watchdog
 
 on:
-  # Schedule: Every 18 minutes = 80 runs per 24 hours
+  # Schedule: 3 times per hour = 72-80 runs per 24 hours (Runs 24/7 in Cloud when PC is OFF)
   schedule:
-    - cron: '*/18 * * * *'
-  # Allow manual trigger at any time from GitHub UI
+    - cron: '10,30,50 * * * *'
+  # Allow manual trigger at any time from GitHub UI or API
   workflow_dispatch:
 
 permissions:
@@ -12,9 +12,9 @@ permissions:
 
 jobs:
   inspect-and-report:
-    name: Inspect All Pages, Scroll & Send Email Proof
+    name: Cloud Browser Inspection & SEO Promotion
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout Code
@@ -35,7 +35,7 @@ jobs:
         run: |
           playwright install --with-deps chromium
 
-      - name: Run Zyphuel Watchdog Inspection Cycle
+      - name: Run Zyphuel Watchdog Inspection Cycle in Cloud
         env:
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
@@ -54,4 +54,4 @@ jobs:
             proof_screenshots/
             latest_email_proof.html
             monitor_state.json
-          retention-days: 14
+          retention-days: 7
