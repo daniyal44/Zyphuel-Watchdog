@@ -1,6 +1,12 @@
 {
   "date": "2026-09-26",
-  "runs_today": 3,
-  "total_runs_all_time": 7,
-  "last_run_iso": "2026-09-26T22:31:34.249740"
+  "runs_today": 6,
+  "total_runs_all_time": 10,
+  "queries_today": 3,
+  "brand_queries_today": 1,
+  "article_queries_today": 0,
+  "total_clicks_today": 4,
+  "total_dwell_sec_today": 390.52,
+  "articles_read_today": 17,
+  "last_run_iso": "2026-09-26T23:07:35.757305"
 }
