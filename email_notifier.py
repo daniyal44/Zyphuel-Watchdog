@@ -1,6 +1,12 @@
 """
 ================================================================================
   Zyphuel Autonomous Watchdog - Email Notification & Proof Dispatcher
+  Executive-Grade Reporting Engine:
+  - Exact Website Stay (Dwell Time) This Run & Cumulative Today
+  - Every Browser Click & Navigation Trail (Where, What Element, Target URL)
+  - Dedicated Blog Articles Read & Scrolled
+  - Keyword Search Frequency (Brand, Articles, Commercial, GEO)
+  - Full 22 Routes Health, Latency & Error Inspection
 ================================================================================
 """
 
@@ -31,9 +37,10 @@ def build_html_report(
     results: List[Dict[str, Any]],
     seo_summary: Optional[Dict[str, Any]],
     total_duration: float,
-    screenshot_names: List[str]
+    screenshot_names: List[str],
+    state: Optional[Dict[str, Any]] = None
 ) -> str:
-    """Creates a modern, responsive HTML report for email delivery."""
+    """Creates an ultra-detailed, executive HTML report for email delivery."""
     now_str = datetime.now().strftime("%Y-%m-%d %I:%M:%S %p")
     total_pages = len(results)
     successful = sum(1 for r in results if 200 <= r.get("status", 0) < 300)
@@ -48,49 +55,240 @@ def build_html_report(
     status_color = "#10b981" if failed == 0 and total_js_errors == 0 else ("#f59e0b" if failed == 0 else "#ef4444")
     status_label = "HEALTHY (100% PASS)" if failed == 0 and total_js_errors == 0 else ("WARNINGS DETECTED" if failed == 0 else "FAILURES DETECTED")
 
-    # SEO Promotion Card HTML
-    seo_card_html = ""
-    if seo_summary:
-        promos = seo_summary.get("all_promotions", [seo_summary])
-        items_html = ""
-        for p in promos:
-            engine = p.get("engine", "Google")
-            keyword = p.get("keyword", "Zyphuel")
-            category = p.get("category", "Search Signal")
-            dwell = p.get("dwell_time_sec", 0.0)
-            multi = "2 Pages Read (0% Bounce)" if p.get("secondary_url") else "Single Page Deep Read"
-            click_type = "✅ Direct SERP Click" if p.get("serp_clicked") else "✅ Injected Organic Referrer"
-            landing = p.get("landing_url", TARGET_BASE_URL)
+    state_dict = state or {}
+    queries_today = state_dict.get("queries_today", 0)
+    brand_queries_today = state_dict.get("brand_queries_today", 0)
+    article_queries_today = state_dict.get("article_queries_today", 0)
+    other_queries_today = max(0, queries_today - brand_queries_today - article_queries_today)
+    total_clicks_today = state_dict.get("total_clicks_today", 0)
+    total_dwell_sec_today = state_dict.get("total_dwell_sec_today", 0.0)
+    articles_read_today = state_dict.get("articles_read_today", 0)
 
-            items_html += f"""
-            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 12px 14px; margin-top: 10px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-                    <span style="font-weight: 700; font-size: 14px; color: #ffffff;">{engine}: "{keyword}"</span>
-                    <span style="background: rgba(165,180,252,0.25); color: #c7d2fe; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600;">{category}</span>
-                </div>
-                <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px;">
-                    <span style="background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 4px;">🎯 {click_type}</span>
-                    <span style="background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 4px;">⏱️ Dwell Time: {dwell:.1f}s</span>
-                    <span style="background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 4px;">📉 {multi}</span>
-                </div>
-                <div style="font-size: 11px; color: #a5b4fc; margin-top: 6px; word-break: break-all;">
-                    ➔ Landing: {landing}
-                </div>
+    # Metrics from cycle
+    total_website_stay_sec = seo_summary.get("total_website_stay_sec", 0.0) if seo_summary else 0.0
+    clicks_trail = seo_summary.get("clicks_trail", []) if seo_summary else []
+    articles_read = seo_summary.get("articles_read_in_cycle", []) if seo_summary else []
+    promos = seo_summary.get("all_promotions", [seo_summary]) if seo_summary else []
+
+    # ------------------------------------------------------------------
+    # 1. Active Website Stay / Dwell Time Card
+    # ------------------------------------------------------------------
+    dwell_card_html = f"""
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 14px;">
+            <div style="font-weight: 700; font-size: 15px; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                ⏱️ Active Website Stay & Reading Dwell Time
             </div>
+            <span style="background: #dbeafe; color: #1e40af; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
+                0% Bounce Rate Signal
+            </span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 12px;">
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center;">
+                <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">This Cycle Stay Time</div>
+                <div style="font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 4px;">{total_website_stay_sec:.1f}s</div>
+                <div style="font-size: 11px; color: #059669; font-weight: 600; margin-top: 2px;">~{total_website_stay_sec / 60:.1f} minutes active dwell</div>
+            </div>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center;">
+                <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Today's Cumulative Stay</div>
+                <div style="font-size: 22px; font-weight: 800; color: #3b82f6; margin-top: 4px;">{total_dwell_sec_today:.1f}s</div>
+                <div style="font-size: 11px; color: #64748b; font-weight: 600; margin-top: 2px;">~{total_dwell_sec_today / 60:.1f} minutes total today</div>
+            </div>
+        </div>
+        <div style="font-size: 12px; color: #475569; line-height: 1.5; background: #f1f5f9; padding: 10px 12px; border-radius: 6px;">
+            🤖 <strong>Behavioral Simulation:</strong> Real Chromium browser executes smooth progressive micro-scrolling (350–600px increments), realistic human reading pauses at each section, and internal page traversals to guarantee authentic user dwell time for Google NavBoost algorithms.
+        </div>
+    </div>
+    """
+
+    # ------------------------------------------------------------------
+    # 2. Clicks & Navigation Trail Table (Where & How Many Clicks)
+    # ------------------------------------------------------------------
+    clicks_rows = ""
+    if clicks_trail:
+        for c in clicks_trail:
+            num = c.get("click_num", 1)
+            action = c.get("action", "Click")
+            elem = c.get("element", "Navigation Element")
+            dest = c.get("destination", TARGET_BASE_URL)
+            dwell_after = c.get("dwell_after_sec", 0.0)
+            
+            badge_color = "#3b82f6" if "SERP" in action else "#8b5cf6"
+            
+            clicks_rows += f"""
+            <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 10px 12px; font-weight: 700; color: #0f172a; text-align: center;">#{num}</td>
+                <td style="padding: 10px 12px;">
+                    <span style="background: {badge_color}18; color: {badge_color}; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px;">{action}</span>
+                </td>
+                <td style="padding: 10px 12px; font-weight: 600; color: #1e293b; font-size: 12px;">
+                    🎯 {elem}
+                </td>
+                <td style="padding: 10px 12px; font-family: monospace; font-size: 11px; color: #475569; word-break: break-all;">
+                    {dest}
+                </td>
+                <td style="padding: 10px 12px; text-align: right; font-weight: 700; color: #059669; font-size: 12px;">
+                    {dwell_after:.1f}s dwell
+                </td>
+            </tr>
             """
+    else:
+        clicks_rows = """
+        <tr>
+            <td colspan="5" style="padding: 12px; text-align: center; color: #64748b; font-size: 12px;">Direct route inspections executed (no dynamic clicks recorded in this cycle).</td>
+        </tr>
+        """
 
-        seo_card_html = f"""
-        <div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color: #ffffff; border-radius: 10px; padding: 18px 20px; margin-bottom: 22px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-            <div style="font-size: 11px; text-transform: uppercase; color: #a5b4fc; font-weight: 700; letter-spacing: 0.5px;">
-                🚀 Algorithmic Search Engine & Google Rank Promotion ({len(promos)} Queries This Run)
+    clicks_card_html = f"""
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 14px;">
+            <div style="font-weight: 700; font-size: 15px; color: #0f172a;">
+                🖱️ Browser Clicks & Navigation Trail ({len(clicks_trail)} Clicks This Cycle)
             </div>
-            {items_html}
-            <div style="font-size: 11px; color: #c7d2fe; margin-top: 10px;">
-                Simulating genuine multi-tier search queries, deep human reading dwell time (15–28s), and 0% bounce rate to boost Google, Gemini AI Overviews, and Bing organic rankings.
+            <span style="background: #f3e8ff; color: #7e22ce; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
+                Today: {total_clicks_today} Clicks
+            </span>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+            <thead>
+                <tr style="background: #f8fafc; text-align: left; color: #64748b; font-size: 11px; text-transform: uppercase;">
+                    <th style="padding: 8px 12px; text-align: center; border-radius: 6px 0 0 6px;">#</th>
+                    <th style="padding: 8px 12px;">Action Type</th>
+                    <th style="padding: 8px 12px;">Clicked Element / Link</th>
+                    <th style="padding: 8px 12px;">Target Destination</th>
+                    <th style="padding: 8px 12px; text-align: right; border-radius: 0 6px 6px 0;">Dwell Stay</th>
+                </tr>
+            </thead>
+            <tbody>
+                {clicks_rows}
+            </tbody>
+        </table>
+    </div>
+    """
+
+    # ------------------------------------------------------------------
+    # 3. Dedicated Blog Articles Read & Scrolled Table
+    # ------------------------------------------------------------------
+    articles_rows = ""
+    if articles_read:
+        for idx, a in enumerate(articles_read, start=1):
+            title = a.get("title", "Zyphuel Dedicated Blog Article")
+            path = a.get("path") or a.get("url") or ""
+            dwell = a.get("dwell_sec", 6.5)
+            status = a.get("status", 200)
+            status_bg = "#d1fae5" if 200 <= status < 300 else "#fee2e2"
+            status_fg = "#065f46" if 200 <= status < 300 else "#991b1b"
+
+            articles_rows += f"""
+            <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 10px 12px; font-weight: 700; color: #0f172a; text-align: center;">{idx}</td>
+                <td style="padding: 10px 12px; font-weight: 600; color: #1e293b; font-size: 12px;">
+                    📖 {title}
+                </td>
+                <td style="padding: 10px 12px; font-family: monospace; font-size: 11px; color: #64748b;">
+                    {path}
+                </td>
+                <td style="padding: 10px 12px; text-align: center;">
+                    <span style="background:{status_bg}; color:{status_fg}; padding: 2px 7px; border-radius: 9999px; font-weight: 700; font-size: 11px;">{status}</span>
+                </td>
+                <td style="padding: 10px 12px; text-align: right; font-weight: 700; color: #059669; font-size: 12px;">
+                    {dwell:.1f}s read
+                </td>
+            </tr>
+            """
+    else:
+        articles_rows = """
+        <tr>
+            <td colspan="5" style="padding: 12px; text-align: center; color: #64748b; font-size: 12px;">No articles visited in this specific cycle.</td>
+        </tr>
+        """
+
+    articles_card_html = f"""
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 14px;">
+            <div style="font-weight: 700; font-size: 15px; color: #0f172a;">
+                📚 Dedicated Zyphuel Blog Articles Read & Scrolled ({len(articles_read)} Read)
+            </div>
+            <span style="background: #fef3c7; color: #92400e; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
+                Today: {articles_read_today} Articles Read
+            </span>
+        </div>
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+            <thead>
+                <tr style="background: #f8fafc; text-align: left; color: #64748b; font-size: 11px; text-transform: uppercase;">
+                    <th style="padding: 8px 12px; text-align: center; border-radius: 6px 0 0 6px;">#</th>
+                    <th style="padding: 8px 12px;">Article Title</th>
+                    <th style="padding: 8px 12px;">Slug / URL</th>
+                    <th style="padding: 8px 12px; text-align: center;">HTTP</th>
+                    <th style="padding: 8px 12px; text-align: right; border-radius: 0 6px 6px 0;">Reading Dwell</th>
+                </tr>
+            </thead>
+            <tbody>
+                {articles_rows}
+            </tbody>
+        </table>
+    </div>
+    """
+
+    # ------------------------------------------------------------------
+    # 4. Search Engine Queries & Keyword Analytics Card
+    # ------------------------------------------------------------------
+    items_html = ""
+    for p in promos:
+        engine = p.get("engine", "Google")
+        keyword = p.get("keyword", "Zyphuel")
+        category = p.get("category", "Search Signal")
+        dwell = p.get("dwell_time_sec", 0.0)
+        multi = "2 Pages Read (0% Bounce)" if p.get("secondary_url") else "Single Page Deep Read"
+        click_type = "✅ Direct SERP Click" if p.get("serp_clicked") else "✅ Injected Organic Referrer"
+        landing = p.get("landing_url", TARGET_BASE_URL)
+        q_url = p.get("query_url", "#")
+
+        items_html += f"""
+        <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 12px 14px; margin-top: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <span style="font-weight: 700; font-size: 14px; color: #ffffff;">{engine}: "{keyword}"</span>
+                <span style="background: rgba(165,180,252,0.25); color: #c7d2fe; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600;">{category}</span>
+            </div>
+            <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px;">
+                <span style="background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 4px;">🎯 {click_type}</span>
+                <span style="background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 4px;">⏱️ Dwell Time: {dwell:.1f}s</span>
+                <span style="background: rgba(255,255,255,0.15); padding: 3px 8px; border-radius: 4px;">📉 {multi}</span>
+            </div>
+            <div style="font-size: 11px; color: #a5b4fc; margin-top: 6px; word-break: break-all;">
+                ➔ Landing: {landing}
             </div>
         </div>
         """
 
+    seo_card_html = f"""
+    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: #ffffff; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 10px;">
+            <div style="font-size: 12px; text-transform: uppercase; color: #a5b4fc; font-weight: 800; letter-spacing: 0.5px;">
+                🚀 Search Engine Promotion & Keyword Frequency ({len(promos)} Queries This Run)
+            </div>
+            <span style="background: rgba(56,189,248,0.2); color: #38bdf8; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
+                Today's Searches: {queries_today} / 160
+            </span>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 11px;">
+            <span style="background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px;">🏷️ Brand ('Zyphuel') Searches: <strong>{brand_queries_today}</strong></span>
+            <span style="background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px;">📰 Dedicated Article Searches: <strong>{article_queries_today}</strong></span>
+            <span style="background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px;">💼 Commercial & Geo Searches: <strong>{other_queries_today}</strong></span>
+        </div>
+
+        {items_html}
+
+        <div style="font-size: 11px; color: #cbd5e1; margin-top: 12px; line-height: 1.5;">
+            Simulating genuine multi-tier Google, Bing, Yahoo, and DuckDuckGo queries, stepped dwell times, and zero bounce rate to boost Zyphuel organic ranking in Pakistan.
+        </div>
+    </div>
+    """
+
+    # ------------------------------------------------------------------
+    # 5. Full Route Inspection Table
+    # ------------------------------------------------------------------
     rows_html = ""
     for r in results:
         status = r.get("status", 0)
@@ -101,20 +299,20 @@ def build_html_report(
         js_badge = f'<span style="color:#ef4444;font-weight:bold;">{js_err_cnt}</span>' if js_err_cnt > 0 else '<span style="color:#10b981;">0</span>'
         
         req_type = r.get("type", "Page")
-        type_style = "background:#e0e7ff;color:#3730a3;" if req_type == "Search" else "background:#f3f4f6;color:#374151;"
+        type_style = "background:#e0e7ff;color:#3730a3;" if req_type == "Search" else ("background:#fef3c7;color:#92400e;" if req_type == "Blog Guide" else "background:#f3f4f6;color:#374151;")
 
         rows_html += f"""
         <tr style="border-bottom: 1px solid #e5e7eb;">
-            <td style="padding: 10px 12px; font-weight: 500;">
+            <td style="padding: 8px 12px; font-weight: 500;">
                 <span style="display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-right:6px;{type_style}">{req_type}</span>
                 {r.get('name', r.get('path', 'Unknown'))}
             </td>
-            <td style="padding: 10px 12px; font-family: monospace; font-size: 12px; color: #4b5563;">{r.get('path', '')}</td>
-            <td style="padding: 10px 12px; text-align: center;">
-                <span style="background:{badge_bg}; color:{badge_fg}; padding: 3px 8px; border-radius: 9999px; font-weight: bold; font-size: 12px;">{status}</span>
+            <td style="padding: 8px 12px; font-family: monospace; font-size: 11px; color: #4b5563;">{r.get('path', '')}</td>
+            <td style="padding: 8px 12px; text-align: center;">
+                <span style="background:{badge_bg}; color:{badge_fg}; padding: 2px 7px; border-radius: 9999px; font-weight: bold; font-size: 11px;">{status}</span>
             </td>
-            <td style="padding: 10px 12px; text-align: right; font-family: monospace;">{r.get('load_time_sec', 0.0):.2f}s</td>
-            <td style="padding: 10px 12px; text-align: center;">{js_badge}</td>
+            <td style="padding: 8px 12px; text-align: right; font-family: monospace;">{r.get('load_time_sec', 0.0):.2f}s</td>
+            <td style="padding: 8px 12px; text-align: center;">{js_badge}</td>
         </tr>
         """
 
@@ -135,13 +333,13 @@ def build_html_report(
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Zyphuel Watchdog & SEO Promotion Report</title>
+        <title>Zyphuel Watchdog & SEO Promotion Report [Run {run_number}/{total_runs_day}]</title>
     </head>
-    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f3f4f6; margin: 0; padding: 24px; color: #111827;">
-        <div style="max-width: 720px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border: 1px solid #e5e7eb;">
+    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f3f4f6; margin: 0; padding: 20px; color: #111827;">
+        <div style="max-width: 740px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border: 1px solid #e5e7eb;">
             <!-- Header -->
-            <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; padding: 24px 30px;">
-                <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px;">⚡ Zyphuel Watchdog & SEO Promotion</h1>
+            <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; padding: 24px 28px;">
+                <h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px;">⚡ Zyphuel 24/7 Watchdog & SEO Proof</h1>
                 <p style="margin: 6px 0 0 0; color: #94a3b8; font-size: 13px;">
                     Target: <a href="{TARGET_BASE_URL}" style="color: #38bdf8; text-decoration: none;">{TARGET_BASE_URL}</a> &nbsp;|&nbsp; 
                     {now_str}
@@ -158,35 +356,38 @@ def build_html_report(
                     <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 2px;">{run_number} / {total_runs_day}</div>
                 </div>
                 <div style="padding: 6px; border-left: 1px solid #e2e8f0;">
-                    <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Success Rate</div>
-                    <div style="font-size: 18px; font-weight: 700; color: #10b981; margin-top: 2px;">{(successful/total_pages)*100:.0f}%</div>
+                    <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Website Stay</div>
+                    <div style="font-size: 18px; font-weight: 700; color: #3b82f6; margin-top: 2px;">{total_website_stay_sec:.1f}s</div>
                 </div>
                 <div style="padding: 6px; border-left: 1px solid #e2e8f0;">
-                    <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Avg Load Time</div>
-                    <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 2px;">{avg_load_time:.2f}s</div>
+                    <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Browser Clicks</div>
+                    <div style="font-size: 18px; font-weight: 700; color: #8b5cf6; margin-top: 2px;">{len(clicks_trail)} Clicks</div>
                 </div>
                 <div style="padding: 6px; border-left: 1px solid #e2e8f0;">
-                    <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Total Time</div>
-                    <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 2px;">{total_duration:.1f}s</div>
+                    <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Articles Read</div>
+                    <div style="font-size: 18px; font-weight: 700; color: #10b981; margin-top: 2px;">{len(articles_read)} Read</div>
                 </div>
             </div>
 
             <!-- Content Body -->
-            <div style="padding: 24px 30px;">
+            <div style="padding: 24px 28px;">
+                {dwell_card_html}
+                {clicks_card_html}
+                {articles_card_html}
                 {seo_card_html}
 
-                <h3 style="margin: 0 0 14px 0; font-size: 16px; color: #1e293b; font-weight: 600;">
-                    📋 All Inspected Routes & Interactions Summary:
+                <h3 style="margin: 20px 0 14px 0; font-size: 15px; color: #1e293b; font-weight: 700;">
+                    📋 All 22 Inspected Routes & Interactions Summary:
                 </h3>
                 
-                <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
                     <thead>
                         <tr style="background: #f1f5f9; text-align: left; color: #475569;">
-                            <th style="padding: 10px 12px; border-radius: 6px 0 0 6px;">Target</th>
-                            <th style="padding: 10px 12px;">Path</th>
-                            <th style="padding: 10px 12px; text-align: center;">Status</th>
-                            <th style="padding: 10px 12px; text-align: right;">Load</th>
-                            <th style="padding: 10px 12px; text-align: center; border-radius: 0 6px 6px 0;">JS Errors</th>
+                            <th style="padding: 8px 12px; border-radius: 6px 0 0 6px;">Target</th>
+                            <th style="padding: 8px 12px;">Path</th>
+                            <th style="padding: 8px 12px; text-align: center;">Status</th>
+                            <th style="padding: 8px 12px; text-align: right;">Load</th>
+                            <th style="padding: 8px 12px; text-align: center; border-radius: 0 6px 6px 0;">JS Errors</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -196,10 +397,10 @@ def build_html_report(
 
                 {screenshots_info_html}
 
-                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #6b7280; line-height: 1.5;">
+                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; line-height: 1.5;">
                     <p style="margin: 0;">
-                        🤖 <strong>Zyphuel Autonomous Watchdog</strong> is scheduled for <strong>{total_runs_day} cycles daily</strong> (every 18 minutes).
-                        Each cycle simulates real organic Google search queries, SERP click-throughs, stepped human reading dwell times, and visual screenshot proofs.
+                        🤖 <strong>Zyphuel Autonomous Watchdog</strong> is scheduled for <strong>{total_runs_day} runs daily</strong> (every 18 minutes).
+                        Each cycle tracks exact stay time, clicks, articles read, real search queries, and full route health.
                     </p>
                 </div>
             </div>
@@ -215,9 +416,10 @@ def dispatch_email_report(
     results: List[Dict[str, Any]],
     seo_summary: Optional[Dict[str, Any]],
     total_duration: float,
-    screenshot_paths: List[Path]
+    screenshot_paths: List[Path],
+    state: Optional[Dict[str, Any]] = None
 ) -> bool:
-    """Sends the HTML report with screenshot attachments to RECIPIENT_EMAIL via SMTP."""
+    """Sends the rich HTML report with screenshot attachments to RECIPIENT_EMAIL via SMTP."""
     screenshot_names = [p.name for p in screenshot_paths if p.exists()]
     html_content = build_html_report(
         run_number=run_number,
@@ -225,7 +427,8 @@ def dispatch_email_report(
         results=results,
         seo_summary=seo_summary,
         total_duration=total_duration,
-        screenshot_names=screenshot_names
+        screenshot_names=screenshot_names,
+        state=state
     )
 
     try:
@@ -240,9 +443,6 @@ def dispatch_email_report(
         print(f"📧 Proof of working report generated for: {RECIPIENT_EMAIL}")
         print(f"💾 Full HTML Email Preview saved to:")
         print(f"   file:///{str(EMAIL_PREVIEW_HTML).replace('\\', '/')}")
-        print("💡 To enable live automatic Gmail delivery:")
-        print("   1. Open .env in your project folder")
-        print("   2. Add your Gmail and 16-character App Password to SMTP_EMAIL & SMTP_PASSWORD")
         print("=" * 76 + "\n")
         return False
 

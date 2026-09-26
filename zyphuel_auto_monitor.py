@@ -32,28 +32,55 @@ from config import (
 from browser_inspector import run_full_site_inspection
 from email_notifier import dispatch_email_report
 
-def load_or_update_state() -> int:
+def load_or_update_state(
+    run_increment: bool = True,
+    queries_count: int = 0,
+    brand_count: int = 0,
+    article_count: int = 0,
+    clicks_count: int = 0,
+    dwell_sec: float = 0.0,
+    articles_read_count: int = 0
+) -> Dict[str, Any]:
     """
-    Tracks runs per day in STATE_FILE. Resets daily counter at midnight.
-    Returns the current run number for today (e.g. 1 to 80).
+    Tracks runs, queries, clicks, dwell time, and articles read per day in STATE_FILE.
+    Resets daily counters at midnight.
     """
     today_str = str(date.today())
-    state = {"date": today_str, "runs_today": 0, "total_runs_all_time": 0}
+    default_state = {
+        "date": today_str,
+        "runs_today": 0,
+        "total_runs_all_time": 0,
+        "queries_today": 0,
+        "brand_queries_today": 0,
+        "article_queries_today": 0,
+        "total_clicks_today": 0,
+        "total_dwell_sec_today": 0.0,
+        "articles_read_today": 0,
+        "last_run_iso": datetime.now().isoformat()
+    }
+    state = default_state.copy()
 
     if STATE_FILE.exists():
         try:
             with open(STATE_FILE, "r", encoding="utf-8") as f:
                 saved = json.load(f)
                 if saved.get("date") == today_str:
-                    state["runs_today"] = saved.get("runs_today", 0)
+                    state = {**default_state, **saved}
                 else:
-                    state["runs_today"] = 0  # New day reset
-                state["total_runs_all_time"] = saved.get("total_runs_all_time", 0)
+                    state["total_runs_all_time"] = saved.get("total_runs_all_time", 0)
         except Exception:
             pass
 
-    state["runs_today"] += 1
-    state["total_runs_all_time"] += 1
+    if run_increment:
+        state["runs_today"] += 1
+        state["total_runs_all_time"] += 1
+
+    state["queries_today"] += queries_count
+    state["brand_queries_today"] += brand_count
+    state["article_queries_today"] += article_count
+    state["total_clicks_today"] += clicks_count
+    state["total_dwell_sec_today"] = round(state["total_dwell_sec_today"] + dwell_sec, 2)
+    state["articles_read_today"] += articles_read_count
     state["last_run_iso"] = datetime.now().isoformat()
 
     try:
@@ -62,11 +89,13 @@ def load_or_update_state() -> int:
     except Exception as e:
         print(f"[-] Could not save state: {e}")
 
-    return state["runs_today"]
+    return state
 
 async def execute_monitor_cycle(headless: bool = True) -> bool:
     """Performs one full cycle: Inspects all pages, captures proof, and dispatches email."""
-    run_number = load_or_update_state()
+    initial_state = load_or_update_state(run_increment=True)
+    run_number = initial_state["runs_today"]
+
     print("\n" + "#" * 76)
     print(f"⏰ EXECUTING WATCHDOG & SEO PROMOTION CYCLE [Run {run_number} of {RUNS_PER_DAY} for {date.today()}]")
     print(f"🎯 Target       : {TARGET_BASE_URL}")
@@ -80,13 +109,33 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
             run_number=run_number
         )
         
+        # Calculate cycle metrics for daily accumulation
+        promos = (seo_summary.get("all_promotions") or [seo_summary]) if seo_summary else []
+        queries_cnt = len(promos)
+        brand_cnt = sum(1 for p in promos if p.get("tier") == "brand" or "Brand" in p.get("category", ""))
+        article_cnt = sum(1 for p in promos if p.get("tier") == "article" or "Article" in p.get("category", ""))
+        clicks_cnt = seo_summary.get("total_clicks", 0) if seo_summary else 0
+        dwell_sec = seo_summary.get("total_website_stay_sec", 0.0) if seo_summary else 0.0
+        articles_read_cnt = len(seo_summary.get("articles_read_in_cycle", [])) if seo_summary else 0
+
+        final_state = load_or_update_state(
+            run_increment=False,
+            queries_count=queries_cnt,
+            brand_count=brand_cnt,
+            article_count=article_cnt,
+            clicks_count=clicks_cnt,
+            dwell_sec=dwell_sec,
+            articles_read_count=articles_read_cnt
+        )
+
         email_sent = dispatch_email_report(
             run_number=run_number,
             total_runs_day=RUNS_PER_DAY,
             results=results,
             seo_summary=seo_summary,
             total_duration=duration,
-            screenshot_paths=screenshot_paths
+            screenshot_paths=screenshot_paths,
+            state=final_state
         )
         return True
     except Exception as e:

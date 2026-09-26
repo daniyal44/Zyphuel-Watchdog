@@ -122,23 +122,44 @@ async def human_reading_scroll(page, dwell_seconds: float):
     except Exception:
         pass
 
-async def click_internal_link(page) -> Optional[str]:
-    """Clicks an internal link on Zyphuel to create a multi-page session with 0% bounce."""
+async def click_internal_link(page) -> Optional[Dict[str, Any]]:
+    """Clicks an internal link on Zyphuel to create a multi-page session with 0% bounce, tracking anchor text and dwell."""
     try:
-        links = await page.eval_on_selector_all(
+        links_data = await page.eval_on_selector_all(
             "a[href^='/'], a[href*='zyphuel.netlify.app']",
             """elements => elements
-                .map(e => e.getAttribute('href'))
-                .filter(h => h && !h.startsWith('#') && !h.includes('mailto:') && !h.includes('tel:'))
+                .filter(e => {
+                    const h = e.getAttribute('href');
+                    return h && !h.startsWith('#') && !h.includes('mailto:') && !h.includes('tel:');
+                })
+                .map(e => ({
+                    href: e.getAttribute('href'),
+                    text: (e.innerText || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 70)
+                }))
             """
         )
-        if links:
-            target_href = random.choice(links)
+        if links_data:
+            # Prioritize dedicated blog articles or core action pages
+            article_links = [l for l in links_data if "/blog/" in l["href"] and l["href"].rstrip("/") != "/blog"]
+            chosen = random.choice(article_links) if article_links and random.random() < 0.65 else random.choice(links_data)
+            
+            target_href = chosen["href"]
+            anchor_text = chosen.get("text") or target_href
             full_dest = urllib.parse.urljoin(page.url, target_href)
+            
             if full_dest != page.url:
+                dwell_sec = random.uniform(6.0, 10.0)
                 await page.goto(full_dest, wait_until="domcontentloaded", timeout=20000)
-                await human_reading_scroll(page, dwell_seconds=random.uniform(5.0, 8.0))
-                return full_dest
+                await human_reading_scroll(page, dwell_seconds=dwell_sec)
+                page_title = await page.title()
+                is_article = "/blog/" in full_dest and full_dest.rstrip("/") != "https://zyphuel.netlify.app/blog"
+                return {
+                    "url": full_dest,
+                    "anchor_text": anchor_text,
+                    "title": page_title,
+                    "dwell_seconds": dwell_sec,
+                    "is_article": is_article
+                }
     except Exception:
         pass
     return None
@@ -150,10 +171,11 @@ async def execute_single_search_promotion(
     sub_index: int,
     should_capture_screenshot: bool
 ) -> Tuple[Dict[str, Any], Optional[Path]]:
-    """Executes a single search engine query, CTR click, reading dwell, and internal link traversal."""
+    """Executes a single search engine query, CTR click, reading dwell, and internal link traversal with full click logging."""
     engine = random.choice(SEO_SEARCH_ENGINES)
     keyword = query_obj["query"]
     category = query_obj.get("category", "Search Signal")
+    tier = query_obj.get("tier", "brand")
     target_hint = query_obj.get("target_hint")
     engine_name = engine["name"]
     query_url = engine["url_template"].format(query=urllib.parse.quote_plus(keyword))
@@ -169,13 +191,16 @@ async def execute_single_search_promotion(
     serp_clicked = False
     clicked_url = None
     secondary_url = None
+    secondary_dwell = 0.0
     screenshot_path = None
     run_tag = f"seo_run_{run_number}_{int(time.time())}_{sub_index}"
     dwell_target = random.uniform(SEO_READ_DWELL_MIN, SEO_READ_DWELL_MAX)
+    clicks_trail: List[Dict[str, Any]] = []
+    articles_read_in_query: List[Dict[str, Any]] = []
 
     try:
         # Step 1: Open Search Engine SERP
-        print(f"  1. Opening {engine_name} SERP...")
+        print(f"  1. Opening {engine_name} SERP for query: '{keyword}'...")
         try:
             await page.goto(query_url, wait_until="domcontentloaded", timeout=22000)
             await asyncio.sleep(random.uniform(1.2, 2.5))
@@ -192,9 +217,14 @@ async def execute_single_search_promotion(
         except Exception:
             link_count = 0
 
+        first_click_text = ""
         if not is_blocked and link_count > 0:
             print(f"  2. Found {link_count} matching Zyphuel result(s) on {engine_name} SERP!")
             href = await link_locator.get_attribute("href")
+            try:
+                first_click_text = (await link_locator.inner_text()).strip()[:65]
+            except Exception:
+                first_click_text = f"Zyphuel Organic Search Result for '{keyword}'"
             print(f"  3. Clicking organic search result -> {href[:60]}...")
             try:
                 async with page.expect_navigation(timeout=10000):
@@ -207,6 +237,15 @@ async def execute_single_search_promotion(
                 await page.goto(target_landing, wait_until="domcontentloaded", timeout=20000)
                 serp_clicked = True
                 clicked_url = target_landing
+            
+            clicks_trail.append({
+                "click_num": len(clicks_trail) + 1,
+                "action": "SERP Organic Search Result Click",
+                "location": f"{engine_name} SERP Results Page",
+                "element": first_click_text or f"Zyphuel Link ({clicked_url})",
+                "destination": clicked_url,
+                "dwell_after_sec": dwell_target
+            })
         else:
             target_landing = resolve_best_landing_url(keyword, target_hint)
             print(f"  2. Injected Organic Referrer: {query_url[:65]}...")
@@ -215,26 +254,71 @@ async def execute_single_search_promotion(
             await page.goto(target_landing, wait_until="domcontentloaded", timeout=25000)
             serp_clicked = True
             clicked_url = target_landing
+            
+            clicks_trail.append({
+                "click_num": len(clicks_trail) + 1,
+                "action": "Organic Search Entry Click (Referrer Injected)",
+                "location": f"{engine_name} Organic Search Signal",
+                "element": f"Search Query: '{keyword}' ➔ Site Entry",
+                "destination": clicked_url,
+                "dwell_after_sec": dwell_target
+            })
+
+        # Check if landing URL is an article
+        if "/blog/" in (clicked_url or "") and clicked_url.rstrip("/") != "https://zyphuel.netlify.app/blog":
+            landing_title = await page.title()
+            articles_read_in_query.append({
+                "title": landing_title or "Zyphuel Dedicated Blog Article",
+                "url": clicked_url,
+                "source": f"Search Landing ({engine_name}: '{keyword}')",
+                "dwell_sec": dwell_target
+            })
 
         # Deep Reading Dwell Time
         print(f"  4. Simulating deep human reading on Zyphuel ({dwell_target:.1f}s dwell time)...")
         await human_reading_scroll(page, dwell_seconds=dwell_target)
 
-        # Multi-Page exploration
+        # Multi-Page exploration & internal click
+        secondary_dwell = 0.0
         if SEO_INTERNAL_LINKS_EXPLORE > 0:
             print("  5. Exploring internal link to create zero-bounce multi-page session...")
-            secondary_url = await click_internal_link(page)
-            if not secondary_url:
-                # Fallback to another core page
+            internal_info = await click_internal_link(page)
+            if internal_info:
+                secondary_url = internal_info["url"]
+                secondary_dwell = internal_info["dwell_seconds"]
+                clicks_trail.append({
+                    "click_num": len(clicks_trail) + 1,
+                    "action": "Internal Navigation / Article Click",
+                    "location": clicked_url,
+                    "element": internal_info["anchor_text"] or internal_info["title"],
+                    "destination": secondary_url,
+                    "dwell_after_sec": secondary_dwell
+                })
+                if internal_info.get("is_article"):
+                    articles_read_in_query.append({
+                        "title": internal_info["title"] or "Zyphuel Internal Blog Article",
+                        "url": secondary_url,
+                        "source": f"In-Site Navigation from {clicked_url}",
+                        "dwell_sec": secondary_dwell
+                    })
+                print(f"     -> Clicked & Read secondary page: {secondary_url} ({secondary_dwell:.1f}s dwell)")
+            else:
                 fallback_target = urllib.parse.urljoin(TARGET_BASE_URL, "/order/") if clicked_url != TARGET_BASE_URL + "/order/" else urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
                 try:
                     await page.goto(fallback_target, wait_until="domcontentloaded", timeout=15000)
-                    await human_reading_scroll(page, dwell_seconds=4.0)
+                    secondary_dwell = 4.5
+                    await human_reading_scroll(page, dwell_seconds=secondary_dwell)
                     secondary_url = fallback_target
+                    clicks_trail.append({
+                        "click_num": len(clicks_trail) + 1,
+                        "action": "Fallback Navigation Link Click",
+                        "location": clicked_url,
+                        "element": "Navigation Menu (Services / Order)",
+                        "destination": fallback_target,
+                        "dwell_after_sec": secondary_dwell
+                    })
                 except Exception:
                     pass
-            if secondary_url:
-                print(f"     -> Read secondary page: {secondary_url}")
 
         if should_capture_screenshot:
             SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
@@ -249,21 +333,31 @@ async def execute_single_search_promotion(
         print(f"  [-] SEO Promotion note: {e}")
     finally:
         total_promo_time = time.perf_counter() - t_start
-        await page.close()
+        try:
+            await page.close()
+        except Exception:
+            pass
+
+    total_website_stay_for_query = dwell_target + secondary_dwell
 
     seo_summary = {
         "engine": engine_name,
         "keyword": keyword,
         "category": category,
+        "tier": tier,
         "query_url": query_url,
         "serp_clicked": serp_clicked,
         "landing_url": clicked_url or TARGET_BASE_URL,
         "secondary_url": secondary_url,
         "dwell_time_sec": dwell_target,
+        "secondary_dwell_sec": secondary_dwell,
+        "total_website_stay_sec": total_website_stay_for_query,
         "total_promo_duration_sec": total_promo_time,
-        "screenshot_saved": screenshot_path is not None
+        "screenshot_saved": screenshot_path is not None,
+        "clicks_trail": clicks_trail,
+        "articles_read": articles_read_in_query
     }
-    print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Dwell: {dwell_target:.1f}s | Multi-page: {'Yes' if secondary_url else 'Single'}")
+    print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Stay: {total_website_stay_for_query:.1f}s | Clicks: {len(clicks_trail)} | Multi-page: {'Yes' if secondary_url else 'Single'}")
     return seo_summary, screenshot_path
 
 async def execute_search_engine_promotion(
@@ -287,20 +381,48 @@ async def execute_search_engine_promotion(
 
     for idx, q_obj in enumerate(queries, start=1):
         can_snap = should_capture_screenshot and (idx == 1 or len(screenshots) == 0)
-        summary, sc_path = await execute_single_search_promotion(
-            context=context,
-            query_obj=q_obj,
-            run_number=run_number,
-            sub_index=idx,
-            should_capture_screenshot=can_snap
-        )
-        summaries.append(summary)
-        if sc_path:
-            screenshots.append(sc_path)
+        try:
+            summary, sc_path = await execute_single_search_promotion(
+                context=context,
+                query_obj=q_obj,
+                run_number=run_number,
+                sub_index=idx,
+                should_capture_screenshot=can_snap
+            )
+            summaries.append(summary)
+            if sc_path:
+                screenshots.append(sc_path)
+        except Exception as e:
+            print(f"[-] Query #{idx} note: {e}")
+
+    if not summaries:
+        # Fallback empty summary
+        summaries.append({
+            "engine": "Search Engine",
+            "keyword": q1["query"],
+            "category": "Brand Authority",
+            "clicks_trail": [],
+            "articles_read": [],
+            "total_website_stay_sec": 0.0
+        })
 
     # Return primary summary as main dict with attached list for full reporting compatibility
     primary_summary = summaries[0]
     primary_summary["all_promotions"] = summaries
+    
+    combined_clicks: List[Dict[str, Any]] = []
+    combined_articles: List[Dict[str, Any]] = []
+    total_stay = 0.0
+    
+    for s in summaries:
+        combined_clicks.extend(s.get("clicks_trail", []))
+        combined_articles.extend(s.get("articles_read", []))
+        total_stay += s.get("total_website_stay_sec", 0.0)
+        
+    primary_summary["total_clicks"] = len(combined_clicks)
+    primary_summary["all_clicks"] = combined_clicks
+    primary_summary["all_articles_read"] = combined_articles
+    primary_summary["total_stay_sec"] = total_stay
     return primary_summary, screenshots
 
 # ----------------------------------------------------------------------
@@ -311,7 +433,7 @@ async def execute_search_engine_promotion_http(
     run_number: int
 ) -> Tuple[Dict[str, Any], List[Path]]:
     """HTTP fallback with organic search referrer injection across strategic queries."""
-    q_obj = generate_smart_seo_query()
+    q_obj = generate_smart_seo_query(preferred_tier="brand")
     engine = random.choice(SEO_SEARCH_ENGINES)
     keyword = q_obj["query"]
     category = q_obj.get("category", "Search Signal")
@@ -369,6 +491,25 @@ async def execute_search_engine_promotion_http(
         pass
 
     total_time = time.perf_counter() - t_start
+    clicks_trail = [
+        {
+            "click_num": 1,
+            "action": "Organic Search Referrer Injection",
+            "location": f"{engine_name} SERP Query",
+            "element": f"Search Query: '{keyword}'",
+            "destination": target_landing,
+            "dwell_after_sec": dwell_target
+        },
+        {
+            "click_num": 2,
+            "action": "Secondary Page Traversal",
+            "location": target_landing,
+            "element": "Services & Rates Link",
+            "destination": secondary_url,
+            "dwell_after_sec": 5.0
+        }
+    ]
+
     seo_summary = {
         "engine": engine_name,
         "keyword": keyword,
@@ -378,8 +519,15 @@ async def execute_search_engine_promotion_http(
         "landing_url": target_landing,
         "secondary_url": secondary_url,
         "dwell_time_sec": dwell_target,
+        "total_website_stay_sec": dwell_target + 5.0,
         "total_promo_duration_sec": total_time,
         "screenshot_saved": False,
+        "clicks_trail": clicks_trail,
+        "all_clicks": clicks_trail,
+        "total_clicks": len(clicks_trail),
+        "articles_read": [],
+        "all_articles_read": [],
+        "total_stay_sec": dwell_target + 5.0,
         "all_promotions": [
             {
                 "engine": engine_name,
@@ -388,9 +536,11 @@ async def execute_search_engine_promotion_http(
                 "landing_url": target_landing,
                 "secondary_url": secondary_url,
                 "dwell_time_sec": dwell_target,
+                "total_website_stay_sec": dwell_target + 5.0,
+                "clicks_trail": clicks_trail
             }
         ]
     }
 
-    print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Dwell: {dwell_target:.1f}s | Multi-page: Yes")
+    print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Stay: {dwell_target + 5.0:.1f}s | Multi-page: Yes")
     return seo_summary, []

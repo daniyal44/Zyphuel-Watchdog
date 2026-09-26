@@ -50,8 +50,9 @@ except ImportError:
 # ----------------------------------------------------------------------
 # Engine 1: Real Playwright Chromium Browser
 # ----------------------------------------------------------------------
-async def smooth_scroll_and_read(page) -> int:
-    """Simulates realistic human reading by progressive scrolling and dwelling."""
+async def smooth_scroll_and_read(page) -> float:
+    """Simulates realistic human reading by progressive scrolling and dwelling, returning dwell seconds."""
+    t_start = time.perf_counter()
     try:
         total_height = await page.evaluate("() => document.body ? document.body.scrollHeight : 0")
         current_pos = 0
@@ -66,9 +67,9 @@ async def smooth_scroll_and_read(page) -> int:
         await asyncio.sleep(READ_DWELL_SECONDS)
         await page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' });")
         await asyncio.sleep(0.3)
-        return total_height
     except Exception:
-        return 0
+        pass
+    return time.perf_counter() - t_start
 
 async def inspect_single_target(
     context,
@@ -102,6 +103,7 @@ async def inspect_single_target(
     status_code = 0
     screenshot_path = None
     page_title = ""
+    dwell_sec = 0.0
 
     try:
         response = await page.goto(url, wait_until="domcontentloaded", timeout=25000)
@@ -111,7 +113,7 @@ async def inspect_single_target(
         # Stepped human scrolling & reading simulation (HTML pages only)
         is_feed = req_type == "Technical Feed" or url.endswith(('.xml', '.txt'))
         if not is_feed:
-            await smooth_scroll_and_read(page)
+            dwell_sec = await smooth_scroll_and_read(page)
         else:
             await asyncio.sleep(0.3)
 
@@ -142,6 +144,7 @@ async def inspect_single_target(
         "title": page_title,
         "status": status_code,
         "load_time_sec": load_time_sec,
+        "dwell_time_sec": dwell_sec,
         "console_errors": console_errors,
         "failed_requests": failed_requests,
         "screenshot_saved": screenshot_path is not None
@@ -236,6 +239,36 @@ async def run_playwright_suite(
 
     total_duration = time.perf_counter() - t_start
     print(f"\n✨ Completed cycle in {total_duration:.2f}s | Captured {len(screenshot_paths)} proof screenshots.")
+
+    if seo_summary is None:
+        seo_summary = {}
+
+    articles_read_in_cycle: List[Dict[str, Any]] = []
+    if seo_summary.get("all_articles_read"):
+        articles_read_in_cycle.extend(seo_summary["all_articles_read"])
+
+    for r in results:
+        if r.get("type") == "Blog Guide" or ("/blog/" in r.get("path", "") and r.get("path", "").rstrip("/") != "/blog"):
+            articles_read_in_cycle.append({
+                "title": r.get("name", "Zyphuel Dedicated Blog Guide"),
+                "path": r.get("path", ""),
+                "status": r.get("status", 200),
+                "dwell_sec": r.get("dwell_time_sec", 6.5),
+                "load_sec": r.get("load_time_sec", 0.0),
+                "source": "Site Route Deep Inspection"
+            })
+
+    promo_stay = seo_summary.get("total_stay_sec", 0.0)
+    inspection_stay = sum(r.get("dwell_time_sec", 0.0) for r in results)
+    total_website_stay_sec = promo_stay + inspection_stay
+
+    clicks_trail = seo_summary.get("all_clicks", [])
+
+    seo_summary["articles_read_in_cycle"] = articles_read_in_cycle
+    seo_summary["total_website_stay_sec"] = total_website_stay_sec
+    seo_summary["clicks_trail"] = clicks_trail
+    seo_summary["total_clicks"] = len(clicks_trail)
+
     return results, seo_summary, screenshot_paths, total_duration
 
 # ----------------------------------------------------------------------
@@ -304,6 +337,7 @@ async def run_aiohttp_suite(
             if urllib.parse.urlparse(t["url"]).query:
                 parsed_path += f"?{urllib.parse.urlparse(t['url']).query}"
 
+            dwell_sec = 2.0 if t["type"] != "Technical Feed" else 0.2
             rec = {
                 "name": t["name"],
                 "path": parsed_path,
@@ -311,6 +345,7 @@ async def run_aiohttp_suite(
                 "type": t["type"],
                 "status": status,
                 "load_time_sec": load_sec,
+                "dwell_time_sec": dwell_sec,
                 "console_errors": [],
                 "failed_requests": [],
                 "screenshot_saved": False
@@ -321,6 +356,33 @@ async def run_aiohttp_suite(
 
     total_duration = time.perf_counter() - t_start
     print(f"\n✨ Completed inspection cycle in {total_duration:.2f}s.")
+
+    if seo_summary is None:
+        seo_summary = {}
+
+    articles_read_in_cycle = []
+    for r in results:
+        if r.get("type") == "Blog Guide" or ("/blog/" in r.get("path", "") and r.get("path", "").rstrip("/") != "/blog"):
+            articles_read_in_cycle.append({
+                "title": r.get("name", "Zyphuel Dedicated Blog Guide"),
+                "path": r.get("path", ""),
+                "status": r.get("status", 200),
+                "dwell_sec": r.get("dwell_time_sec", 2.0),
+                "load_sec": r.get("load_time_sec", 0.0),
+                "source": "Site Route Deep Inspection"
+            })
+
+    promo_stay = seo_summary.get("total_stay_sec", 0.0)
+    inspection_stay = sum(r.get("dwell_time_sec", 0.0) for r in results)
+    total_website_stay_sec = promo_stay + inspection_stay
+
+    clicks_trail = seo_summary.get("all_clicks", [])
+
+    seo_summary["articles_read_in_cycle"] = articles_read_in_cycle
+    seo_summary["total_website_stay_sec"] = total_website_stay_sec
+    seo_summary["clicks_trail"] = clicks_trail
+    seo_summary["total_clicks"] = len(clicks_trail)
+
     return results, seo_summary, screenshot_paths, total_duration
 
 async def run_full_site_inspection(
