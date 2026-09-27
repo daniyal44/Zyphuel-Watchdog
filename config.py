@@ -69,12 +69,6 @@ MAIN_PAGES: List[Dict[str, str]] = [
         "live_url": "https://zyphuel.netlify.app/blog/"
     },
     {
-        "path": "/sitemap/",
-        "name": "HTML Sitemap (Website Directory for Users & Crawlers)",
-        "type": "Main Page",
-        "live_url": "https://zyphuel.netlify.app/sitemap/"
-    },
-    {
         "path": "/privacy/",
         "name": "Privacy Policy (Data Protection & Privacy Policy)",
         "type": "Main Page",
