@@ -16,6 +16,11 @@ from datetime import datetime, date
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+os.chdir(SCRIPT_DIR)
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
 # Ensure UTF-8 output on Windows consoles
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -105,7 +110,7 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
     print("#" * 76)
 
     try:
-        results, seo_summary, screenshot_paths, duration = await run_full_site_inspection(
+        results, seo_summary, screenshot_paths, duration, video_paths = await run_full_site_inspection(
             headless=headless,
             run_number=run_number
         )
@@ -136,6 +141,7 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
             seo_summary=seo_summary,
             total_duration=duration,
             screenshot_paths=screenshot_paths,
+            video_paths=video_paths,
             state=final_state
         )
         return True

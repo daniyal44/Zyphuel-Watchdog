@@ -38,6 +38,7 @@ def build_html_report(
     seo_summary: Optional[Dict[str, Any]],
     total_duration: float,
     screenshot_names: List[str],
+    video_names: Optional[List[str]] = None,
     state: Optional[Dict[str, Any]] = None
 ) -> str:
     """Creates an ultra-detailed, executive HTML report for email delivery."""
@@ -69,6 +70,32 @@ def build_html_report(
     clicks_trail = seo_summary.get("clicks_trail", []) if seo_summary else []
     articles_read = seo_summary.get("articles_read_in_cycle", []) if seo_summary else []
     promos = seo_summary.get("all_promotions", [seo_summary]) if seo_summary else []
+
+    # ------------------------------------------------------------------
+    # 0. Live Browser Session Video Proof Card
+    # ------------------------------------------------------------------
+    video_card_html = ""
+    if video_names:
+        v_chips = "".join([f'<span style="display:inline-block;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);color:#ffffff;border-radius:4px;padding:4px 10px;margin:3px;font-size:12px;font-weight:700;">🎬 {v}</span>' for v in video_names])
+        video_card_html = f"""
+        <div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; color: #ffffff; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 10px; margin-bottom: 14px;">
+                <div style="font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                    🎬 Live Browser Search & Navigation Session Video Proof (.webm Attached)
+                </div>
+                <span style="background: #10b981; color: #ffffff; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
+                    Live Video Recording
+                </span>
+            </div>
+            <p style="margin: 0 0 10px 0; font-size: 13px; line-height: 1.5; color: #e0e7ff;">
+                A real-time browser recording of this session has been captured by Playwright and attached to this email! It shows the exact search query on the search engine, finding Zyphuel in the organic results, clicking the link, landing on the page, and the human micro-scrolling dwell session.
+            </p>
+            <div style="margin-top: 8px;">{v_chips}</div>
+            <div style="font-size: 11px; color: #a5b4fc; margin-top: 8px;">
+                💡 You can download and watch this video in Chrome, Edge, VLC, or any media player.
+            </div>
+        </div>
+        """
 
     # ------------------------------------------------------------------
     # 1. Active Website Stay / Dwell Time Card
@@ -243,6 +270,34 @@ def build_html_report(
         click_type = "✅ Direct SERP Click" if p.get("serp_clicked") else "✅ Injected Organic Referrer"
         landing = p.get("landing_url", TARGET_BASE_URL)
         q_url = p.get("query_url", "#")
+        serp_img = p.get("serp_screenshot")
+        site_img = p.get("site_screenshot")
+
+        serp_preview_html = ""
+        if serp_img:
+            serp_preview_html = f"""
+            <div style="margin-top: 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(56,189,248,0.4); border-radius: 8px; padding: 10px;">
+                <div style="font-size: 11px; font-weight: 700; color: #38bdf8; margin-bottom: 6px;">
+                    🔍 Live Search Engine (SERP) Screenshot for '{keyword}' ({engine}):
+                </div>
+                <div style="text-align: center;">
+                    <img src="cid:{serp_img}" alt="SERP: {keyword}" style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);" />
+                </div>
+            </div>
+            """
+
+        site_preview_html = ""
+        if site_img:
+            site_preview_html = f"""
+            <div style="margin-top: 10px; background: rgba(0,0,0,0.35); border: 1px solid rgba(74,222,128,0.4); border-radius: 8px; padding: 10px;">
+                <div style="font-size: 11px; font-weight: 700; color: #4ade80; margin-bottom: 6px;">
+                    🌐 Website Landing Screenshot Proof:
+                </div>
+                <div style="text-align: center;">
+                    <img src="cid:{site_img}" alt="Landing: {landing}" style="max-width: 100%; height: auto; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);" />
+                </div>
+            </div>
+            """
 
         items_html += f"""
         <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 12px 14px; margin-top: 10px;">
@@ -258,8 +313,11 @@ def build_html_report(
             <div style="font-size: 11px; color: #a5b4fc; margin-top: 6px; word-break: break-all;">
                 ➔ Landing: {landing}
             </div>
+            {serp_preview_html}
+            {site_preview_html}
         </div>
         """
+
 
     seo_card_html = f"""
     <div style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: #ffffff; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
@@ -318,12 +376,20 @@ def build_html_report(
 
     screenshots_info_html = ""
     if screenshot_names:
-        chips = "".join(f'<span style="display:inline-block;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:4px;padding:3px 8px;margin:3px;font-size:12px;color:#374151;">📷 {name}</span>' for name in screenshot_names)
+        chips = []
+        for name in screenshot_names:
+            if "serp" in name.lower():
+                chips.append(f'<span style="display:inline-block;background:#e0f2fe;border:1px solid #7dd3fc;border-radius:4px;padding:3px 8px;margin:3px;font-size:12px;color:#0369a1;font-weight:600;">🔍 SERP Proof: {name}</span>')
+            elif "landing" in name.lower() or "site" in name.lower():
+                chips.append(f'<span style="display:inline-block;background:#dcfce7;border:1px solid #86efac;border-radius:4px;padding:3px 8px;margin:3px;font-size:12px;color:#15803d;font-weight:600;">🌐 Landing Proof: {name}</span>')
+            else:
+                chips.append(f'<span style="display:inline-block;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:4px;padding:3px 8px;margin:3px;font-size:12px;color:#374151;">📷 {name}</span>')
+        chips_html = "".join(chips)
         screenshots_info_html = f"""
         <div style="margin-top: 20px; padding: 14px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px;">
             <div style="font-weight: 600; color: #1f2937; margin-bottom: 6px;">📸 Attached Screenshot Proofs ({len(screenshot_names)}):</div>
-            <div>{chips}</div>
-            <div style="font-size: 11px; color: #6b7280; margin-top: 6px;">Visual proofs captured by Playwright Chromium during live SERP navigation, scrolling & inspection.</div>
+            <div>{chips_html}</div>
+            <div style="font-size: 11px; color: #6b7280; margin-top: 6px;">Visual proofs captured during live search engine querying, SERP verification & website scrolling.</div>
         </div>
         """
 
@@ -371,6 +437,7 @@ def build_html_report(
 
             <!-- Content Body -->
             <div style="padding: 24px 28px;">
+                {video_card_html}
                 {dwell_card_html}
                 {clicks_card_html}
                 {articles_card_html}
@@ -417,10 +484,12 @@ def dispatch_email_report(
     seo_summary: Optional[Dict[str, Any]],
     total_duration: float,
     screenshot_paths: List[Path],
+    video_paths: Optional[List[Path]] = None,
     state: Optional[Dict[str, Any]] = None
 ) -> bool:
-    """Sends the rich HTML report with screenshot attachments to RECIPIENT_EMAIL via SMTP."""
+    """Sends the rich HTML report with screenshot and video attachments to RECIPIENT_EMAIL via SMTP."""
     screenshot_names = [p.name for p in screenshot_paths if p.exists()]
+    video_names = [p.name for p in (video_paths or []) if p.exists()]
     html_content = build_html_report(
         run_number=run_number,
         total_runs_day=total_runs_day,
@@ -428,6 +497,7 @@ def dispatch_email_report(
         seo_summary=seo_summary,
         total_duration=total_duration,
         screenshot_names=screenshot_names,
+        video_names=video_names,
         state=state
     )
 
@@ -468,9 +538,32 @@ def dispatch_email_report(
                         "Content-Disposition",
                         f'attachment; filename="{sc_path.name}"'
                     )
+                    part.add_header("Content-ID", f"<{sc_path.name}>")
                     msg.attach(part)
             except Exception as e:
                 print(f"[-] Failed attaching screenshot {sc_path.name}: {e}")
+
+    if video_paths:
+        for vp in video_paths:
+            if vp and vp.exists():
+                file_size = vp.stat().st_size
+                if file_size < 15 * 1024 * 1024:
+                    try:
+                        with open(vp, "rb") as f:
+                            part = MIMEBase("video", "webm")
+                            part.set_payload(f.read())
+                            encoders.encode_base64(part)
+                            part.add_header(
+                                "Content-Disposition",
+                                f'attachment; filename="{vp.name}"'
+                            )
+                            part.add_header("Content-ID", f"<{vp.name}>")
+                            msg.attach(part)
+                            print(f"  🎬 Attached video session recording: {vp.name} ({round(file_size / (1024*1024), 2)} MB)")
+                    except Exception as e:
+                        print(f"[-] Failed attaching video {vp.name}: {e}")
+                else:
+                    print(f"[-] Video {vp.name} too large ({round(file_size / (1024*1024), 2)} MB > 15 MB) to attach directly.")
 
     try:
         print(f"📤 Dispatching email report to {RECIPIENT_EMAIL} via {SMTP_HOST}:{SMTP_PORT}...")

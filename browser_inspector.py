@@ -26,6 +26,7 @@ from config import (
     SCROLL_PAUSE_MAX,
     READ_DWELL_SECONDS,
     SCREENSHOT_DIR,
+    VIDEO_DIR,
     MAX_EMAIL_ATTACHMENTS,
 )
 from search_engine_promoter import (
@@ -154,13 +155,14 @@ async def inspect_single_target(
 async def run_playwright_suite(
     headless: bool,
     run_number: int
-) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]], List[Path], float]:
+) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]], List[Path], float, List[Path]]:
     """Runs full Chromium browser automation."""
     from playwright.async_api import async_playwright
 
     run_tag = f"run_{run_number}_{int(time.time())}"
     results: List[Dict[str, Any]] = []
     screenshot_paths: List[Path] = []
+    video_paths: List[Path] = []
     seo_summary: Optional[Dict[str, Any]] = None
     t_start = time.perf_counter()
 
@@ -174,28 +176,45 @@ async def run_playwright_suite(
 
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=headless)
-        context = await browser.new_context(
+
+        # Phase 1: Search Engine (Google/Bing) Promotion & Session Video Recording
+        VIDEO_DIR.mkdir(parents=True, exist_ok=True)
+        video_context = await browser.new_context(
             viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT},
-            user_agent=random.choice(BROWSER_USER_AGENTS)
+            user_agent=random.choice(BROWSER_USER_AGENTS),
+            record_video_dir=str(VIDEO_DIR),
+            record_video_size={"width": 1280, "height": 720}
         )
 
-        # Phase 1: Search Engine (Google/Bing) Promotion & Dwell Time
         try:
-            seo_summary, seo_screenshots = await execute_search_engine_promotion(
-                context=context,
+            seo_summary, seo_screenshots, seo_videos = await execute_search_engine_promotion(
+                context=video_context,
                 run_number=run_number,
                 should_capture_screenshot=True
             )
             for sc in (seo_screenshots if isinstance(seo_screenshots, list) else [seo_screenshots]):
                 if sc and sc not in screenshot_paths:
                     screenshot_paths.append(sc)
+            for vp in (seo_videos if isinstance(seo_videos, list) else [seo_videos]):
+                if vp and vp not in video_paths:
+                    video_paths.append(vp)
         except Exception as e:
             print(f"[-] Note on SEO promotion phase: {e}")
+        finally:
+            try:
+                await video_context.close()
+            except Exception:
+                pass
 
-        # Phase 2: Full Route Inspection & Stepped Reading
+        # Phase 2: Full Route Inspection & Stepped Reading (Clean Context, no video overhead)
         print("\n" + "-" * 76)
         print("📑 [PAGE INSPECTOR] Inspecting & Scrolling All Zyphuel Pages")
         print("-" * 76)
+
+        context = await browser.new_context(
+            viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT},
+            user_agent=random.choice(BROWSER_USER_AGENTS)
+        )
 
         targets = []
         for p_route in PAGE_ROUTES:
@@ -235,10 +254,14 @@ async def run_playwright_suite(
                 screenshot_paths.append(sc_path)
                 taken_screenshots += 1
 
+        try:
+            await context.close()
+        except Exception:
+            pass
         await browser.close()
 
     total_duration = time.perf_counter() - t_start
-    print(f"\n✨ Completed cycle in {total_duration:.2f}s | Captured {len(screenshot_paths)} proof screenshots.")
+    print(f"\n✨ Completed cycle in {total_duration:.2f}s | Captured {len(screenshot_paths)} proof screenshots | {len(video_paths)} video session(s).")
 
     if seo_summary is None:
         seo_summary = {}
@@ -269,14 +292,14 @@ async def run_playwright_suite(
     seo_summary["clicks_trail"] = clicks_trail
     seo_summary["total_clicks"] = len(clicks_trail)
 
-    return results, seo_summary, screenshot_paths, total_duration
+    return results, seo_summary, screenshot_paths, total_duration, video_paths
 
 # ----------------------------------------------------------------------
 # Engine 2: Asynchronous HTTP Inspection Fallback (aiohttp)
 # ----------------------------------------------------------------------
 async def run_aiohttp_suite(
     run_number: int
-) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]], List[Path], float]:
+) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]], List[Path], float, List[Path]]:
     """High-throughput async fallback when Playwright is installing or unavailable."""
     run_tag = f"run_{run_number}_{int(time.time())}"
     results: List[Dict[str, Any]] = []
@@ -383,12 +406,12 @@ async def run_aiohttp_suite(
     seo_summary["clicks_trail"] = clicks_trail
     seo_summary["total_clicks"] = len(clicks_trail)
 
-    return results, seo_summary, screenshot_paths, total_duration
+    return results, seo_summary, screenshot_paths, total_duration, []
 
 async def run_full_site_inspection(
     headless: bool = True,
     run_number: int = 1
-) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]], List[Path], float]:
+) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]], List[Path], float, List[Path]]:
     """Automatically selects Playwright if ready, or falls back seamlessly to Async HTTP."""
     if PLAYWRIGHT_AVAILABLE:
         return await run_playwright_suite(headless=headless, run_number=run_number)

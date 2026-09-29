@@ -12,6 +12,7 @@
 import sys
 import time
 import random
+import shutil
 import asyncio
 import urllib.parse
 from pathlib import Path
@@ -28,6 +29,7 @@ from config import (
     SEO_QUERIES_PER_CYCLE,
     generate_smart_seo_query,
     SCREENSHOT_DIR,
+    VIDEO_DIR,
 )
 
 BROWSER_USER_AGENTS = [
@@ -192,20 +194,45 @@ async def execute_single_search_promotion(
     clicked_url = None
     secondary_url = None
     secondary_dwell = 0.0
-    screenshot_path = None
     run_tag = f"seo_run_{run_number}_{int(time.time())}_{sub_index}"
     dwell_target = random.uniform(SEO_READ_DWELL_MIN, SEO_READ_DWELL_MAX)
     clicks_trail: List[Dict[str, Any]] = []
     articles_read_in_query: List[Dict[str, Any]] = []
+    captured_screenshots: List[Path] = []
+    serp_screenshot_name: Optional[str] = None
+    site_screenshot_name: Optional[str] = None
+    safe_eng = engine_name.lower().replace(" ", "_")
 
     try:
         # Step 1: Open Search Engine SERP
         print(f"  1. Opening {engine_name} SERP for query: '{keyword}'...")
         try:
             await page.goto(query_url, wait_until="domcontentloaded", timeout=22000)
-            await asyncio.sleep(random.uniform(1.2, 2.5))
+            await asyncio.sleep(random.uniform(1.5, 2.5))
         except Exception:
             pass
+
+        # Handle cookie / consent popups if present
+        try:
+            consent_btn = page.locator('button:has-text("Accept all"), button:has-text("I agree"), #L2AGLb, button[id*="consent"], button[id*="agree"]').first
+            if await consent_btn.is_visible(timeout=1500):
+                await consent_btn.click()
+                await asyncio.sleep(1.0)
+        except Exception:
+            pass
+
+        # Capture SEPARATE dedicated search engine (SERP) screenshot
+        if should_capture_screenshot:
+            SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+            serp_filename = f"proof_serp_run_{run_number}_{sub_index}_{safe_eng}.png"
+            serp_filepath = SCREENSHOT_DIR / serp_filename
+            try:
+                await page.screenshot(path=str(serp_filepath), full_page=False)
+                captured_screenshots.append(serp_filepath)
+                serp_screenshot_name = serp_filename
+                print(f"  📸 [SERP SCREENSHOT] Captured Search Engine Results Page: {serp_filename}")
+            except Exception as e:
+                print(f"[-] Could not capture SERP screenshot: {e}")
 
         content = await page.content() if page.url != "about:blank" else ""
         is_blocked = "detected unusual traffic" in content.lower() or "consent.google" in page.url
@@ -264,6 +291,19 @@ async def execute_single_search_promotion(
                 "dwell_after_sec": dwell_target
             })
 
+        # Capture Step 2: Website Landing screenshot
+        if should_capture_screenshot:
+            await asyncio.sleep(1.2)
+            site_filename = f"step2_landing_{run_number}_{sub_index}.png"
+            site_filepath = SCREENSHOT_DIR / site_filename
+            try:
+                await page.screenshot(path=str(site_filepath), full_page=False)
+                captured_screenshots.append(site_filepath)
+                site_screenshot_name = site_filename
+                print(f"  📸 [STEP 2: LANDING PROOF] Captured Website Landing Page: {site_filename}")
+            except Exception as e:
+                print(f"[-] Could not capture site landing screenshot: {e}")
+
         # Check if landing URL is an article
         if "/blog/" in (clicked_url or "") and clicked_url.rstrip("/") != "https://zyphuel.netlify.app/blog":
             landing_title = await page.title()
@@ -274,11 +314,22 @@ async def execute_single_search_promotion(
                 "dwell_sec": dwell_target
             })
 
-        # Deep Reading Dwell Time
+        # Step 3: Deep Reading Dwell Time & Scroll
         print(f"  4. Simulating deep human reading on Zyphuel ({dwell_target:.1f}s dwell time)...")
         await human_reading_scroll(page, dwell_seconds=dwell_target)
 
-        # Multi-Page exploration & internal click
+        # Capture Step 3: Reading Dwell Screenshot
+        if should_capture_screenshot:
+            read_filename = f"step3_reading_{run_number}_{sub_index}.png"
+            read_filepath = SCREENSHOT_DIR / read_filename
+            try:
+                await page.screenshot(path=str(read_filepath), full_page=False)
+                captured_screenshots.append(read_filepath)
+                print(f"  📸 [STEP 3: READING PROOF] Captured Scrolled Dwell Reading: {read_filename}")
+            except Exception as e:
+                pass
+
+        # Step 4: Multi-Page exploration & internal click
         secondary_dwell = 0.0
         if SEO_INTERNAL_LINKS_EXPLORE > 0:
             print("  5. Exploring internal link to create zero-bounce multi-page session...")
@@ -302,6 +353,17 @@ async def execute_single_search_promotion(
                         "dwell_sec": secondary_dwell
                     })
                 print(f"     -> Clicked & Read secondary page: {secondary_url} ({secondary_dwell:.1f}s dwell)")
+                
+                # Capture Step 4: Internal Article Reading Proof
+                if should_capture_screenshot:
+                    internal_filename = f"step4_internal_{run_number}_{sub_index}.png"
+                    internal_filepath = SCREENSHOT_DIR / internal_filename
+                    try:
+                        await page.screenshot(path=str(internal_filepath), full_page=False)
+                        captured_screenshots.append(internal_filepath)
+                        print(f"  📸 [STEP 4: INTERNAL PROOF] Captured Internal Article Reading: {internal_filename}")
+                    except Exception as e:
+                        pass
             else:
                 fallback_target = urllib.parse.urljoin(TARGET_BASE_URL, "/order/") if clicked_url != TARGET_BASE_URL + "/order/" else urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
                 try:
@@ -320,23 +382,30 @@ async def execute_single_search_promotion(
                 except Exception:
                     pass
 
-        if should_capture_screenshot:
-            SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
-            safe_eng = engine_name.lower().replace(" ", "_")
-            sc_filename = f"proof_{run_tag}_{safe_eng}.png"
-            sc_filepath = SCREENSHOT_DIR / sc_filename
-            await page.screenshot(path=str(sc_filepath), full_page=False)
-            screenshot_path = sc_filepath
-            print(f"  6. 📸 Captured SEO Promotion Proof: {sc_filename}")
-
     except Exception as e:
         print(f"  [-] SEO Promotion note: {e}")
     finally:
         total_promo_time = time.perf_counter() - t_start
+        video_path = None
+        page_video = getattr(page, "video", None)
         try:
             await page.close()
-        except Exception:
-            pass
+            if page_video:
+                raw_v_path = await page_video.path()
+                if raw_v_path and Path(raw_v_path).exists():
+                    VIDEO_DIR.mkdir(parents=True, exist_ok=True)
+                    clean_v_name = f"proof_video_run_{run_number}_{sub_index}_{safe_eng}.webm"
+                    dest_v_path = VIDEO_DIR / clean_v_name
+                    if dest_v_path.exists():
+                        try:
+                            dest_v_path.unlink()
+                        except Exception:
+                            pass
+                    shutil.move(str(raw_v_path), str(dest_v_path))
+                    video_path = dest_v_path
+                    print(f"  🎬 [VIDEO RECORDED] {clean_v_name} ({round(dest_v_path.stat().st_size / (1024*1024), 2)} MB)")
+        except Exception as e:
+            print(f"[-] Video handling note: {e}")
 
     total_website_stay_for_query = dwell_target + secondary_dwell
 
@@ -353,18 +422,23 @@ async def execute_single_search_promotion(
         "secondary_dwell_sec": secondary_dwell,
         "total_website_stay_sec": total_website_stay_for_query,
         "total_promo_duration_sec": total_promo_time,
-        "screenshot_saved": screenshot_path is not None,
+        "screenshot_saved": len(captured_screenshots) > 0,
+        "serp_screenshot": serp_screenshot_name,
+        "site_screenshot": site_screenshot_name,
+        "captured_screenshots": [p.name for p in captured_screenshots],
+        "video_recorded": video_path.name if video_path else None,
         "clicks_trail": clicks_trail,
         "articles_read": articles_read_in_query
     }
-    print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Stay: {total_website_stay_for_query:.1f}s | Clicks: {len(clicks_trail)} | Multi-page: {'Yes' if secondary_url else 'Single'}")
-    return seo_summary, screenshot_path
+    print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Stay: {total_website_stay_for_query:.1f}s | Screenshots: {len(captured_screenshots)} | Video: {'Yes' if video_path else 'No'}")
+    return seo_summary, captured_screenshots, video_path
+
 
 async def execute_search_engine_promotion(
     context,
     run_number: int,
     should_capture_screenshot: bool = True
-) -> Tuple[Union[Dict[str, Any], List[Dict[str, Any]]], List[Path]]:
+) -> Tuple[Union[Dict[str, Any], List[Dict[str, Any]]], List[Path], List[Path]]:
     """
     Executes multi-query strategic search engine promotion in every watchdog cycle:
     1. Query 1: Direct Brand & Entity Authority Boost (Google NavBoost)
@@ -378,20 +452,27 @@ async def execute_search_engine_promotion(
     queries = [q1, q2]
     summaries: List[Dict[str, Any]] = []
     screenshots: List[Path] = []
+    video_paths: List[Path] = []
 
     for idx, q_obj in enumerate(queries, start=1):
-        can_snap = should_capture_screenshot and (idx == 1 or len(screenshots) == 0)
         try:
-            summary, sc_path = await execute_single_search_promotion(
+            summary, sc_paths, v_path = await execute_single_search_promotion(
                 context=context,
                 query_obj=q_obj,
                 run_number=run_number,
                 sub_index=idx,
-                should_capture_screenshot=can_snap
+                should_capture_screenshot=should_capture_screenshot
             )
             summaries.append(summary)
-            if sc_path:
-                screenshots.append(sc_path)
+            if isinstance(sc_paths, list):
+                for p in sc_paths:
+                    if p and p not in screenshots:
+                        screenshots.append(p)
+            elif sc_paths and sc_paths not in screenshots:
+                screenshots.append(sc_paths)
+
+            if v_path and v_path not in video_paths:
+                video_paths.append(v_path)
         except Exception as e:
             print(f"[-] Query #{idx} note: {e}")
 
@@ -423,7 +504,9 @@ async def execute_search_engine_promotion(
     primary_summary["all_clicks"] = combined_clicks
     primary_summary["all_articles_read"] = combined_articles
     primary_summary["total_stay_sec"] = total_stay
-    return primary_summary, screenshots
+    primary_summary["all_videos"] = [v.name for v in video_paths]
+    return primary_summary, screenshots, video_paths
+
 
 # ----------------------------------------------------------------------
 # Asynchronous HTTP Engine Fallback (Zero Setup - Always Works)
@@ -543,4 +626,4 @@ async def execute_search_engine_promotion_http(
     }
 
     print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Stay: {dwell_target + 5.0:.1f}s | Multi-page: Yes")
-    return seo_summary, []
+    return seo_summary, [], []

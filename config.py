@@ -441,9 +441,10 @@ SCROLL_PAUSE_MIN = 0.25   # seconds between scroll steps
 SCROLL_PAUSE_MAX = 0.50   # seconds
 READ_DWELL_SECONDS = 0.8  # pause at bottom/sections
 
-# Proof Screenshots
+# Proof Screenshots & Videos
 SCREENSHOT_DIR = BASE_DIR / "proof_screenshots"
-MAX_EMAIL_ATTACHMENTS = 5  # Include SERP proof + page proofs
+VIDEO_DIR = BASE_DIR / "proof_videos"
+MAX_EMAIL_ATTACHMENTS = 10  # Include step-by-step proof + video + page proofs
 
 # ----------------------------------------------------------------------
 # Scheduling Configuration

@@ -1,12 +1,12 @@
 {
-  "date": "2026-09-28",
-  "runs_today": 1,
-  "total_runs_all_time": 11,
+  "date": "2026-09-30",
+  "runs_today": 2,
+  "total_runs_all_time": 13,
   "queries_today": 2,
   "brand_queries_today": 1,
   "article_queries_today": 1,
-  "total_clicks_today": 2,
-  "total_dwell_sec_today": 235.97,
-  "articles_read_today": 7,
-  "last_run_iso": "2026-09-28T00:25:15.691511"
+  "total_clicks_today": 4,
+  "total_dwell_sec_today": 205.63,
+  "articles_read_today": 9,
+  "last_run_iso": "2026-09-30T02:48:45.989582"
 }
