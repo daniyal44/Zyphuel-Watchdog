@@ -1,12 +1,12 @@
 {
   "date": "2026-09-30",
-  "runs_today": 3,
-  "total_runs_all_time": 14,
-  "queries_today": 6,
-  "brand_queries_today": 3,
-  "article_queries_today": 1,
-  "total_clicks_today": 12,
-  "total_dwell_sec_today": 604.21,
-  "articles_read_today": 28,
-  "last_run_iso": "2026-09-30T03:00:58.560592"
+  "runs_today": 5,
+  "total_runs_all_time": 16,
+  "queries_today": 8,
+  "brand_queries_today": 4,
+  "article_queries_today": 2,
+  "total_clicks_today": 22,
+  "total_dwell_sec_today": 857.78,
+  "articles_read_today": 36,
+  "last_run_iso": "2026-09-30T03:15:55.454361"
 }

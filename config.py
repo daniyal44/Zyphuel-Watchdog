@@ -444,7 +444,7 @@ READ_DWELL_SECONDS = 0.8  # pause at bottom/sections
 # Proof Screenshots & Videos
 SCREENSHOT_DIR = BASE_DIR / "proof_screenshots"
 VIDEO_DIR = BASE_DIR / "proof_videos"
-MAX_EMAIL_ATTACHMENTS = 10  # Include step-by-step proof + video + page proofs
+MAX_EMAIL_ATTACHMENTS = 14  # Include all pages proof screenshots + video proof
 
 # ----------------------------------------------------------------------
 # Scheduling Configuration

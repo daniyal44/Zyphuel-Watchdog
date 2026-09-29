@@ -87,18 +87,18 @@ def build_html_report(
         <div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; color: #ffffff; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 10px; margin-bottom: 14px;">
                 <div style="font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;">
-                    🎬 Live Browser Search & Navigation Session Video Proof (.webm Attached)
+                    🎬 Complete All-Pages Website Tour Session Video Proof (.webm Attached)
                 </div>
                 <span style="background: #10b981; color: #ffffff; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
-                    Live Video Recording
+                    All Pages Recorded
                 </span>
             </div>
             <p style="margin: 0 0 10px 0; font-size: 13px; line-height: 1.5; color: #e0e7ff;">
-                A real-time browser recording of this session has been captured by Playwright and attached to this email! It shows the exact search query on the search engine, finding Zyphuel in the organic results, clicking the link, landing on the page, and the human micro-scrolling dwell session.
+                A comprehensive real-time browser recording of this session has been captured by Playwright and attached to this email! It shows the exact search query on the search engine, organic link discovery, and a complete multi-page tour through <strong>EVERY</strong> page of Zyphuel: <strong>Home ➔ Order Fuel ➔ Services & Commercial Rates ➔ About Us & Founder Profile ➔ Download Android APK ➔ Blog Archive ➔ Deep Blog Guide ➔ Contact Us</strong>.
             </p>
             <div style="margin-top: 8px;">{v_chips}</div>
             <div style="font-size: 11px; color: #a5b4fc; margin-top: 8px;">
-                💡 You can download and watch this video in Chrome, Edge, VLC, or any media player.
+                💡 You can download and watch this full session video in Chrome, Edge, VLC, or any media player.
             </div>
         </div>
         """
@@ -387,7 +387,10 @@ def build_html_report(
             if "serp" in name.lower():
                 chips.append(f'<span style="display:inline-block;background:#e0f2fe;border:1px solid #7dd3fc;border-radius:4px;padding:3px 8px;margin:3px;font-size:12px;color:#0369a1;font-weight:600;">🔍 SERP Proof: {name}</span>')
             elif "landing" in name.lower() or "site" in name.lower():
-                chips.append(f'<span style="display:inline-block;background:#dcfce7;border:1px solid #86efac;border-radius:4px;padding:3px 8px;margin:3px;font-size:12px;color:#15803d;font-weight:600;">🌐 Landing Proof: {name}</span>')
+                chips.append(f'<span style="display:inline-block;background:#dcfce7;border:1px solid #86efac;border-radius:4px;padding:3px 8px;margin:3px;font-size:12px;color:#15803d;font-weight:600;">🌐 Landing: {name}</span>')
+            elif "page_" in name.lower():
+                clean_name = name.replace("proof_page_", "").rsplit("_", 1)[0].replace("_", " ").title()
+                chips.append(f'<span style="display:inline-block;background:#ede9fe;border:1px solid #c4b5fd;border-radius:4px;padding:3px 8px;margin:3px;font-size:12px;color:#6d28d9;font-weight:600;">📑 Page: {clean_name}</span>')
             else:
                 chips.append(f'<span style="display:inline-block;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:4px;padding:3px 8px;margin:3px;font-size:12px;color:#374151;">📷 {name}</span>')
         chips_html = "".join(chips)
@@ -550,25 +553,28 @@ def dispatch_email_report(
                 print(f"[-] Failed attaching screenshot {sc_path.name}: {e}")
 
     if video_paths:
-        for vp in reversed(video_paths):
-            if vp and vp.exists():
-                file_size = vp.stat().st_size
-                if file_size < 12 * 1024 * 1024:
-                    try:
-                        with open(vp, "rb") as f:
-                            part = MIMEBase("video", "webm")
-                            part.set_payload(f.read())
-                            encoders.encode_base64(part)
-                            part.add_header(
-                                "Content-Disposition",
-                                f'attachment; filename="{vp.name}"'
-                            )
-                            part.add_header("Content-ID", f"<{vp.name}>")
-                            msg.attach(part)
-                            print(f"  🎬 Attached video session recording: {vp.name} ({round(file_size / (1024*1024), 2)} MB)")
-                            break  # Attach 1 focused session video per email for fast, reliable delivery
-                    except Exception as e:
-                        print(f"[-] Failed attaching video {vp.name}: {e}")
+        sorted_vids = sorted(
+            [vp for vp in video_paths if vp and vp.exists()],
+            key=lambda x: 0 if "all_pages_tour" in x.name else 1
+        )
+        for vp in sorted_vids:
+            file_size = vp.stat().st_size
+            if file_size < 12 * 1024 * 1024:
+                try:
+                    with open(vp, "rb") as f:
+                        part = MIMEBase("video", "webm")
+                        part.set_payload(f.read())
+                        encoders.encode_base64(part)
+                        part.add_header(
+                            "Content-Disposition",
+                            f'attachment; filename="{vp.name}"'
+                        )
+                        part.add_header("Content-ID", f"<{vp.name}>")
+                        msg.attach(part)
+                        print(f"  🎬 Attached video session recording: {vp.name} ({round(file_size / (1024*1024), 2)} MB)")
+                        break  # Attach Master All-Pages Tour video for fast, reliable delivery
+                except Exception as e:
+                    print(f"[-] Failed attaching video {vp.name}: {e}")
                 else:
                     print(f"[-] Video {vp.name} too large ({round(file_size / (1024*1024), 2)} MB > 12 MB) to attach directly.")
 

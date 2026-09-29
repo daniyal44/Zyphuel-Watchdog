@@ -30,6 +30,7 @@ from config import (
     generate_smart_seo_query,
     SCREENSHOT_DIR,
     VIDEO_DIR,
+    BLOG_GUIDES,
 )
 
 BROWSER_USER_AGENTS = [
@@ -121,6 +122,27 @@ async def human_reading_scroll(page, dwell_seconds: float):
 
             pause = random.uniform(1.2, 2.2)
             await asyncio.sleep(pause)
+    except Exception:
+        pass
+
+async def smooth_tour_scroll(page, scroll_duration: float = 3.0):
+    """
+    Progressively micro-scrolls down the page and returns up slightly,
+    simulating active user exploration and ensuring full page elements are visible on video.
+    """
+    t0 = time.perf_counter()
+    try:
+        total_height = await page.evaluate("() => document.body ? document.body.scrollHeight : 0")
+        current_pos = 0
+        step = 420
+        while (time.perf_counter() - t0) < scroll_duration and current_pos < total_height:
+            current_pos += step
+            await page.evaluate(f"window.scrollTo({{ top: {current_pos}, behavior: 'smooth' }});")
+            await asyncio.sleep(0.35)
+            total_height = await page.evaluate("() => document.body ? document.body.scrollHeight : 0")
+        await asyncio.sleep(0.4)
+        await page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' });")
+        await asyncio.sleep(0.2)
     except Exception:
         pass
 
@@ -329,58 +351,109 @@ async def execute_single_search_promotion(
             except Exception as e:
                 pass
 
-        # Step 4: Multi-Page exploration & internal click
+        # Step 4: Multi-Page exploration & internal tour
         secondary_dwell = 0.0
-        if SEO_INTERNAL_LINKS_EXPLORE > 0:
-            print("  5. Exploring internal link to create zero-bounce multi-page session...")
-            internal_info = await click_internal_link(page)
-            if internal_info:
-                secondary_url = internal_info["url"]
-                secondary_dwell = internal_info["dwell_seconds"]
-                clicks_trail.append({
-                    "click_num": len(clicks_trail) + 1,
-                    "action": "Internal Navigation / Article Click",
-                    "location": clicked_url,
-                    "element": internal_info["anchor_text"] or internal_info["title"],
-                    "destination": secondary_url,
-                    "dwell_after_sec": secondary_dwell
-                })
-                if internal_info.get("is_article"):
-                    articles_read_in_query.append({
-                        "title": internal_info["title"] or "Zyphuel Internal Blog Article",
-                        "url": secondary_url,
-                        "source": f"In-Site Navigation from {clicked_url}",
-                        "dwell_sec": secondary_dwell
-                    })
-                print(f"     -> Clicked & Read secondary page: {secondary_url} ({secondary_dwell:.1f}s dwell)")
-                
-                # Capture Step 4: Internal Article Reading Proof
-                if should_capture_screenshot:
-                    internal_filename = f"step4_internal_{run_number}_{sub_index}.png"
-                    internal_filepath = SCREENSHOT_DIR / internal_filename
-                    try:
-                        await page.screenshot(path=str(internal_filepath), full_page=False)
-                        captured_screenshots.append(internal_filepath)
-                        print(f"  📸 [STEP 4: INTERNAL PROOF] Captured Internal Article Reading: {internal_filename}")
-                    except Exception as e:
-                        pass
-            else:
-                fallback_target = urllib.parse.urljoin(TARGET_BASE_URL, "/order/") if clicked_url != TARGET_BASE_URL + "/order/" else urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
+        if sub_index == 1:
+            print("  5. 🌐 [FULL WEBSITE TOUR] Touring & recording all core pages of Zyphuel on video...")
+            chosen_article = BLOG_GUIDES[(run_number - 1) % len(BLOG_GUIDES)] if BLOG_GUIDES else {
+                "path": "/blog/iot-telemetry-fuel-delivery/",
+                "name": "Combating Pump Short-Fueling: Flow Meters & Telemetry"
+            }
+
+            all_tour_pages = [
+                {"path": "/order/", "name": "Order Fuel (Booking & Dispatch)", "dwell": 3.0, "code": "order_fuel"},
+                {"path": "/services/", "name": "Services (Generator Diesel & Commercial Rates)", "dwell": 3.0, "code": "services"},
+                {"path": "/about/", "name": "About Us (Company Story & Founder Daniyal)", "dwell": 3.0, "code": "about_us"},
+                {"path": "/download/", "name": "Download App (Official Android APK)", "dwell": 3.0, "code": "download_app"},
+                {"path": "/blog/", "name": "Blog Archive (Energy & Technology Guides)", "dwell": 2.5, "code": "blog_archive"},
+                {"path": chosen_article["path"], "name": chosen_article["name"], "dwell": 4.5, "code": "blog_guide", "is_article": True},
+                {"path": "/contact/", "name": "Contact Us (24/7 Helpline & Dispatch Desk)", "dwell": 2.5, "code": "contact_us"},
+            ]
+
+            tour_dwell = 0.0
+            for p_info in all_tour_pages:
+                dest_url = urllib.parse.urljoin(TARGET_BASE_URL, p_info["path"])
+                if dest_url == page.url:
+                    continue
                 try:
-                    await page.goto(fallback_target, wait_until="domcontentloaded", timeout=15000)
-                    secondary_dwell = 4.5
-                    await human_reading_scroll(page, dwell_seconds=secondary_dwell)
-                    secondary_url = fallback_target
+                    print(f"     ➔ Touring Page: {p_info['name']} ...")
+                    await page.goto(dest_url, wait_until="domcontentloaded", timeout=18000)
+                    await asyncio.sleep(0.4)
+
+                    if should_capture_screenshot:
+                        p_filename = f"proof_page_{p_info['code']}_{run_number}.png"
+                        p_filepath = SCREENSHOT_DIR / p_filename
+                        try:
+                            await page.screenshot(path=str(p_filepath), full_page=False)
+                            captured_screenshots.append(p_filepath)
+                            print(f"        📸 [PAGE PROOF] Captured: {p_filename}")
+                        except Exception:
+                            pass
+
+                    await smooth_tour_scroll(page, scroll_duration=p_info["dwell"])
+                    tour_dwell += p_info["dwell"]
+
                     clicks_trail.append({
                         "click_num": len(clicks_trail) + 1,
-                        "action": "Fallback Navigation Link Click",
+                        "action": f"Full-Site Tour ➔ {p_info['name']}",
+                        "location": page.url,
+                        "element": f"Navigation Menu ➔ {p_info['name']}",
+                        "destination": dest_url,
+                        "dwell_after_sec": p_info["dwell"]
+                    })
+
+                    if p_info.get("is_article"):
+                        articles_read_in_query.append({
+                            "title": p_info["name"],
+                            "url": dest_url,
+                            "source": f"Full-Site Tour from {clicked_url}",
+                            "dwell_sec": p_info["dwell"]
+                        })
+                except Exception as e:
+                    print(f"     [-] Tour step note for {p_info['name']}: {e}")
+
+            secondary_dwell = tour_dwell
+        else:
+            if SEO_INTERNAL_LINKS_EXPLORE > 0:
+                print("  5. Exploring internal link to create zero-bounce multi-page session...")
+                internal_info = await click_internal_link(page)
+                if internal_info:
+                    secondary_url = internal_info["url"]
+                    secondary_dwell = internal_info["dwell_seconds"]
+                    clicks_trail.append({
+                        "click_num": len(clicks_trail) + 1,
+                        "action": "Internal Navigation / Article Click",
                         "location": clicked_url,
-                        "element": "Navigation Menu (Services / Order)",
-                        "destination": fallback_target,
+                        "element": internal_info["anchor_text"] or internal_info["title"],
+                        "destination": secondary_url,
                         "dwell_after_sec": secondary_dwell
                     })
-                except Exception:
-                    pass
+                    if internal_info.get("is_article"):
+                        articles_read_in_query.append({
+                            "title": internal_info["title"] or "Zyphuel Internal Blog Article",
+                            "url": secondary_url,
+                            "source": f"In-Site Navigation from {clicked_url}",
+                            "dwell_sec": secondary_dwell
+                        })
+                    print(f"     -> Clicked & Read secondary page: {secondary_url} ({secondary_dwell:.1f}s dwell)")
+                    
+                    if should_capture_screenshot:
+                        internal_filename = f"step4_internal_{run_number}_{sub_index}.png"
+                        internal_filepath = SCREENSHOT_DIR / internal_filename
+                        try:
+                            await page.screenshot(path=str(internal_filepath), full_page=False)
+                            captured_screenshots.append(internal_filepath)
+                        except Exception:
+                            pass
+                else:
+                    fallback_target = urllib.parse.urljoin(TARGET_BASE_URL, "/order/") if clicked_url != TARGET_BASE_URL + "/order/" else urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
+                    try:
+                        await page.goto(fallback_target, wait_until="domcontentloaded", timeout=15000)
+                        secondary_dwell = 3.5
+                        await human_reading_scroll(page, dwell_seconds=secondary_dwell)
+                        secondary_url = fallback_target
+                    except Exception:
+                        pass
 
     except Exception as e:
         print(f"  [-] SEO Promotion note: {e}")
@@ -394,7 +467,7 @@ async def execute_single_search_promotion(
                 raw_v_path = await page_video.path()
                 if raw_v_path and Path(raw_v_path).exists():
                     VIDEO_DIR.mkdir(parents=True, exist_ok=True)
-                    clean_v_name = f"proof_video_run_{run_number}_{sub_index}_{safe_eng}.webm"
+                    clean_v_name = f"proof_video_run_{run_number}_all_pages_tour.webm" if sub_index == 1 else f"proof_video_run_{run_number}_{sub_index}_{safe_eng}.webm"
                     dest_v_path = VIDEO_DIR / clean_v_name
                     if dest_v_path.exists():
                         try:
