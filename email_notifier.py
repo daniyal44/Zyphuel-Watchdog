@@ -20,6 +20,12 @@ from pathlib import Path
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 from config import (
     RECIPIENT_EMAIL,
     SMTP_HOST,
@@ -544,10 +550,10 @@ def dispatch_email_report(
                 print(f"[-] Failed attaching screenshot {sc_path.name}: {e}")
 
     if video_paths:
-        for vp in video_paths:
+        for vp in reversed(video_paths):
             if vp and vp.exists():
                 file_size = vp.stat().st_size
-                if file_size < 15 * 1024 * 1024:
+                if file_size < 12 * 1024 * 1024:
                     try:
                         with open(vp, "rb") as f:
                             part = MIMEBase("video", "webm")
@@ -560,21 +566,22 @@ def dispatch_email_report(
                             part.add_header("Content-ID", f"<{vp.name}>")
                             msg.attach(part)
                             print(f"  🎬 Attached video session recording: {vp.name} ({round(file_size / (1024*1024), 2)} MB)")
+                            break  # Attach 1 focused session video per email for fast, reliable delivery
                     except Exception as e:
                         print(f"[-] Failed attaching video {vp.name}: {e}")
                 else:
-                    print(f"[-] Video {vp.name} too large ({round(file_size / (1024*1024), 2)} MB > 15 MB) to attach directly.")
+                    print(f"[-] Video {vp.name} too large ({round(file_size / (1024*1024), 2)} MB > 12 MB) to attach directly.")
 
     try:
-        print(f"📤 Dispatching email report to {RECIPIENT_EMAIL} via {SMTP_HOST}:{SMTP_PORT}...")
-        server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=25)
+        print(f"📤 Dispatching email report to {RECIPIENT_EMAIL} via {SMTP_HOST}:{SMTP_PORT} (timeout=120s)...")
+        server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=120)
         server.ehlo()
         server.starttls()
         server.ehlo()
         server.login(SMTP_EMAIL, SMTP_PASSWORD)
         server.sendmail(SMTP_EMAIL, [RECIPIENT_EMAIL], msg.as_string())
         server.quit()
-        print(f"✅ Email report and proof screenshots sent successfully to {RECIPIENT_EMAIL}!")
+        print(f"✅ Email report, video & proof screenshots sent successfully to {RECIPIENT_EMAIL}!")
         return True
     except Exception as e:
         print(f"❌ Failed to dispatch email to {RECIPIENT_EMAIL}: {e}")

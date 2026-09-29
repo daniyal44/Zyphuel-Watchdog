@@ -14,6 +14,7 @@ ENV/
 
 # Temporary & proof artifacts
 proof_screenshots/
+proof_videos/
 latest_email_proof.html
 *.csv
 *.json
