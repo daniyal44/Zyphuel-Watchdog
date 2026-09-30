@@ -194,11 +194,130 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
         traceback.print_exc()
         return False
 
-async def daemon_loop(interval: int, headless: bool, max_cycles: Optional[int] = None):
+async def start_web_server(port: int = 8080):
+    """Starts a lightweight status web server for Render / cloud hosting."""
+    from aiohttp import web
+
+    async def handle_root(request):
+        st = {}
+        if STATE_FILE.exists():
+            try:
+                with open(STATE_FILE, "r", encoding="utf-8") as f:
+                    st = json.load(f)
+            except Exception:
+                pass
+        
+        searches = st.get("searches_today", 0)
+        target = st.get("daily_search_target", SEARCH_TARGET_PER_DAY)
+        pct = round((searches / target) * 100, 2) if target > 0 else 0.0
+        m_num = st.get("milestones_completed_today", searches // 7200)
+        emails = st.get("emails_sent_today", 0)
+        
+        html = f"""<!DOCTYPE html>
+<html>
+<head>
+    <title>Zyphuel 24/7 Cloud Watchdog & 86,400 Search Engine</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" content="10">
+    <style>
+        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0b0f19; color: #fff; margin: 0; padding: 24px; }}
+        .card {{ max-width: 680px; margin: 0 auto; background: #131b2e; border: 1px solid #1e293b; border-radius: 12px; padding: 26px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }}
+        .header {{ display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 14px; margin-bottom: 18px; }}
+        .badge {{ background: #10b981; color: #fff; font-weight: 700; padding: 4px 12px; border-radius: 9999px; font-size: 11px; }}
+        .progress-box {{ background: #090d16; border-radius: 8px; padding: 14px; margin: 16px 0; border: 1px solid #1e293b; }}
+        .bar-bg {{ background: #1e293b; height: 12px; border-radius: 9999px; overflow: hidden; margin-top: 8px; }}
+        .bar-fill {{ background: linear-gradient(90deg, #10b981, #38bdf8); height: 100%; border-radius: 9999px; width: {max(2.0, pct)}%; }}
+        .grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }}
+        .stat {{ background: #090d16; border: 1px solid #1e293b; border-radius: 8px; padding: 12px; text-align: center; }}
+        .stat-val {{ font-size: 18px; font-weight: 800; color: #38bdf8; margin-top: 4px; }}
+        .stat-lbl {{ font-size: 11px; color: #94a3b8; text-transform: uppercase; }}
+        .footer {{ font-size: 11px; color: #64748b; text-align: center; margin-top: 18px; }}
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <div>
+                <h2 style="margin: 0; font-size: 18px; color: #fff;">⚡ Zyphuel 24/7 Cloud Watchdog</h2>
+                <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">Render Cloud Web Service • 100% Operational</div>
+            </div>
+            <span class="badge">● LIVE 24/7</span>
+        </div>
+
+        <div class="progress-box">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+                <span style="color: #38bdf8;">Daily Target: 86,400 Searches ('Zyphuel')</span>
+                <span style="color: #4ade80;">{pct}% Achieved</span>
+            </div>
+            <div class="bar-bg">
+                <div class="bar-fill"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 6px;">
+                <span>0 Searches</span>
+                <span>Current: {searches:,}</span>
+                <span>86,400 Target</span>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="stat">
+                <div class="stat-lbl">Target Query</div>
+                <div class="stat-val">'Zyphuel'</div>
+            </div>
+            <div class="stat">
+                <div class="stat-lbl">Milestone</div>
+                <div class="stat-val">#{m_num} / 12</div>
+            </div>
+            <div class="stat">
+                <div class="stat-lbl">Emails Today</div>
+                <div class="stat-val">{emails} / 12</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Auto-refreshes every 10s • 1 search/second non-stop • Built for <a href="https://zyphuel.netlify.app" style="color: #38bdf8; text-decoration: none;" target="_blank">zyphuel.netlify.app</a>
+        </div>
+    </div>
+</body>
+</html>"""
+        return web.Response(text=html, content_type="text/html")
+
+    async def handle_health(request):
+        st = {}
+        if STATE_FILE.exists():
+            try:
+                with open(STATE_FILE, "r", encoding="utf-8") as f:
+                    st = json.load(f)
+            except Exception:
+                pass
+        return web.json_response({
+            "status": "healthy",
+            "service": "Zyphuel 24/7 Cloud Watchdog & 86,400 Search Engine",
+            "target": TARGET_BASE_URL,
+            "keyword": PRIMARY_SEARCH_KEYWORD,
+            "searches_today": st.get("searches_today", 0),
+            "milestone": st.get("milestones_completed_today", 0),
+            "emails_sent_today": st.get("emails_sent_today", 0)
+        })
+
+    app = web.Application()
+    app.router.add_get("/", handle_root)
+    app.router.add_get("/health", handle_health)
+    app.router.add_get("/status", handle_health)
+    
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    print(f"🌐 Cloud Status Web Server listening on http://0.0.0.0:{port} (/ and /health)")
+    return runner
+
+async def daemon_loop(interval: int, headless: bool, max_cycles: Optional[int] = None, port: Optional[int] = None):
     """
     Continuous 24/7 background scheduler loop:
     1. Runs the 24/7 Non-Stop 86,400 Search Engine (1 search/sec for 'Zyphuel').
     2. Runs periodic visual website inspection & email proof delivery (12 emails/day, every 2 hours).
+    3. Runs an HTTP status server on Render or cloud environments.
     """
     print("\n" + "=" * 76)
     print("🚀 ZYPHUEL 24/7 AUTONOMOUS WATCHDOG & 86,400 NON-STOP SEARCH ENGINE")
@@ -210,6 +329,15 @@ async def daemon_loop(interval: int, headless: bool, max_cycles: Optional[int] =
         print(f"🎯 Cycles Limit      : Running {max_cycles} cycles in this session")
     print(f"📧 Proof Delivery    : {RECIPIENT_EMAIL}")
     print("=" * 76 + "\n")
+
+    # Start optional cloud HTTP status server (for Render / Railway)
+    web_runner = None
+    server_port = port or os.environ.get("PORT")
+    if server_port:
+        try:
+            web_runner = await start_web_server(int(server_port))
+        except Exception as e_srv:
+            print(f"[-] Notice: Could not start web server on port {server_port}: {e_srv}")
 
     # Start non-stop 86,400 search engine in background
     search_engine = ZyphuelNonStopSearchEngine(target_per_day=SEARCH_TARGET_PER_DAY, state_file=STATE_FILE)
@@ -236,6 +364,11 @@ async def daemon_loop(interval: int, headless: bool, max_cycles: Optional[int] =
             
             await asyncio.sleep(sleep_time)
     finally:
+        if web_runner:
+            try:
+                await web_runner.cleanup()
+            except Exception:
+                pass
         search_engine.is_running = False
         search_task.cancel()
         try:
@@ -265,6 +398,7 @@ Examples:
     parser.add_argument("--no-headless", action="store_true", help="Show visible browser window during execution")
     parser.add_argument("--interval", type=int, default=INTERVAL_SECONDS, help=f"Custom interval in seconds (default: {INTERVAL_SECONDS}s = 2 hours)")
     parser.add_argument("--max-cycles", type=int, default=None, help="Maximum number of cycles to execute before terminating")
+    parser.add_argument("--port", type=int, default=None, help="HTTP server port for cloud hosting (Render/Railway)")
 
     args = parser.parse_args()
 
@@ -278,7 +412,7 @@ Examples:
             print("\n🛑 Non-stop search engine stopped by user.")
     elif args.daemon:
         try:
-            asyncio.run(daemon_loop(interval=args.interval, headless=headless, max_cycles=args.max_cycles))
+            asyncio.run(daemon_loop(interval=args.interval, headless=headless, max_cycles=args.max_cycles, port=args.port))
         except KeyboardInterrupt:
             print("\n🛑 Watchdog daemon stopped by user.")
     else:

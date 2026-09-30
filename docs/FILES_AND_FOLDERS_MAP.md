@@ -18,12 +18,15 @@ d:\Games\New folder-web\work\
 │   ├── EMAIL_NOTIFICATION_SYSTEM.md    # 12 emails/day schedule & HTML dashboard specs
 │   ├── BROWSER_INSPECTOR.md            # Playwright browser inspection & 22 routes
 │   ├── WINDOWS_AUTOMATION.md           # Task Scheduler & batch script automation
+│   ├── RENDER_DEPLOYMENT.md            # 24/7 Render cloud deployment guide
 │   └── FILES_AND_FOLDERS_MAP.md        # (This file) Complete file & folder directory map
 ├── proof_screenshots/                  # Local storage of timestamped PNG screenshots
 ├── proof_videos/                       # Local storage of timestamped WEBM session recordings
 ├── .env                                # Local SMTP credentials & environment variables
 ├── .env.example                        # Template environment variables file
 ├── .gitignore                          # Git ignored patterns (logs, video blobs, state backups)
+├── Dockerfile                          # Cloud Docker container for Render with Chromium & Python
+├── render.yaml                         # Render Cloud Blueprint specification
 ├── browser_inspector.py                # Playwright Chromium browser inspection engine
 ├── config.py                           # Central configuration & master constants
 ├── email_notifier.py                   # Executive HTML email builder & SMTP SSL dispatcher
@@ -110,23 +113,36 @@ d:\Games\New folder-web\work\
 
 ---
 
+### Cloud & Deployment Files
+
+#### 11. [`Dockerfile`](file:///d:/Games/New%20folder-web/work/Dockerfile)
+* **Purpose**: Production Docker container specification for Render Web Services. Pre-installs Python 3.12-slim, Playwright Chromium headless browser, all required OS system dependencies, exposes port `10000`, and launches the continuous daemon.
+
+#### 12. [`render.yaml`](file:///d:/Games/New%20folder-web/work/render.yaml)
+* **Purpose**: Infrastructure-as-Code blueprint for Render. Configures the 100% Free Web Service, Oregon region, Docker environment, and SMTP configuration mappings.
+
+#### 13. [`docs/RENDER_DEPLOYMENT.md`](file:///d:/Games/New%20folder-web/work/docs/RENDER_DEPLOYMENT.md)
+* **Purpose**: Complete step-by-step setup guide for hosting the 24/7 daemon on Render's Free tier, complete with Uptime pinger setup to keep it running 24/7 even when the local laptop is powered down.
+
+---
+
 ### Data & State Files
 
-#### 11. [`monitor_state.json`](file:///d:/Games/New%20folder-web/work/monitor_state.json)
+#### 14. [`monitor_state.json`](file:///d:/Games/New%20folder-web/work/monitor_state.json)
 * **Purpose**: JSON state store tracking `searches_today`, `daily_search_target`, `emails_sent_today`, `engine_distribution`, and `browser_distribution`. Auto-resets daily at midnight.
 
-#### 12. [`latest_email_proof.html`](file:///d:/Games/New%20folder-web/work/latest_email_proof.html)
+#### 15. [`latest_email_proof.html`](file:///d:/Games/New%20folder-web/work/latest_email_proof.html)
 * **Purpose**: Local standalone copy of the latest generated HTML report. Can be opened in any web browser without needing internet or SMTP.
 
 ---
 
 ### Folders
 
-#### 13. `proof_screenshots/`
+#### 16. `proof_screenshots/`
 * Stores full-page PNG screenshots captured by the Playwright inspector (SERP proof, landing proof, dwell reading proof).
 
-#### 14. `proof_videos/`
+#### 17. `proof_videos/`
 * Stores high-definition `.webm` session video recordings.
 
-#### 15. `docs/`
+#### 18. `docs/`
 * Houses the complete Markdown technical documentation suite.

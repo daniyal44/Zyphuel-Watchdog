@@ -16,7 +16,8 @@ This documentation suite details every file, folder, sub-action, background proc
 | [**4. Browser Inspector & Route Health**](file:///d:/Games/New%20folder-web/work/docs/BROWSER_INSPECTOR.md) | Playwright Chromium automation, 22 route inspections, human dwell time reading simulation, screenshot proof, and video capture. |
 | [**5. Windows Automation & Task Scheduler**](file:///d:/Games/New%20folder-web/work/docs/WINDOWS_AUTOMATION.md) | Windows Task Scheduler registration, silent 24/7 background execution via `pythonw.exe`, and one-click batch files. |
 | [**6. Complete Files & Folders Directory Map**](file:///d:/Games/New%20folder-web/work/docs/FILES_AND_FOLDERS_MAP.md) | Exhaustive inventory of every single file, script, template, and directory in the repository with its exact purpose and inputs/outputs. |
-| [**7. Master Project Memory**](file:///d:/Games/New%20folder-web/work/PROJECT_MEMORY.md) | Immutable golden directives, strict brand query rules, daily quotas, and architectural commitments. |
+| [**7. 24/7 Render Cloud Deployment Guide**](file:///d:/Games/New%20folder-web/work/docs/RENDER_DEPLOYMENT.md) | 100% Free 24/7 non-stop cloud deployment instructions on Render with Docker, continuous background searches, and live public health dashboard. |
+| [**8. Master Project Memory**](file:///d:/Games/New%20folder-web/work/PROJECT_MEMORY.md) | Immutable golden directives, strict brand query rules, daily quotas, and architectural commitments. |
 
 ---
 
