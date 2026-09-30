@@ -1,7 +1,7 @@
 @echo off
-title Zyphuel 86,400 Searches & Watchdog Status
+title Zyphuel 86,400 Searches AND Watchdog Status
 echo ==============================================================
-echo        ZYPHUEL 86,400 SEARCHES & WATCHDOG STATUS CHECKER
+echo        ZYPHUEL 86,400 SEARCHES AND WATCHDOG STATUS CHECKER
 echo ==============================================================
 echo.
 

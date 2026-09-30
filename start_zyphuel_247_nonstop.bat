@@ -22,7 +22,7 @@ if not exist "%PYTHON_EXE%" (
 
 echo [1] Press 1 to run FULL 24/7 DAEMON (86,400 Searches/Day + Scheduled 12 Emails/Day)
 echo [2] Press 2 to run ONLY the 86,400 Non-Stop Search Engine (Silent Searches Only)
-echo [3] Press 3 to run a SINGLE Watchdog Inspection & Send Email Proof Now
+echo [3] Press 3 to run a SINGLE Watchdog Inspection and Send Email Proof Now
 echo.
 set /p CHOICE="Select mode (1, 2, or 3) [Default 1]: "
 if "%CHOICE%"=="" set CHOICE=1

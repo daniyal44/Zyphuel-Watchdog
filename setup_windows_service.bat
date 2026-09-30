@@ -1,12 +1,12 @@
 @echo off
 :: ==============================================================================
-:: Register Zyphuel Watchdog & 86,400 Search Engine in Windows Task Scheduler
+:: Register Zyphuel Watchdog and 86,400 Search Engine in Windows Task Scheduler
 :: 1. Watchdog Inspection: Runs every 120 minutes (12 times/day) -> Strictly 10-15 emails/day
 :: 2. 86,400 Search Engine: Runs continuously non-stop (1 search/sec for Zyphuel)
 :: Runs 100% silently via pythonw.exe in background
 :: ==============================================================================
 echo ==============================================================
-echo  REGISTERING ZYPHUEL 86,400 SEARCHES & WATCHDOG TASKS
+echo  REGISTERING ZYPHUEL 86,400 SEARCHES AND WATCHDOG TASKS
 echo ==============================================================
 echo.
 
