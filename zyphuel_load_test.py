@@ -75,23 +75,25 @@ except ImportError:
         "/feed.xml"
     ]
 
-# Realistic Search Terms for Zyphuel
+# Realistic Search Terms for Zyphuel (Strict Directive: Search ONLY for Zyphuel)
 SEARCH_TERMS = [
-    "diesel delivery lahore",
-    "generator refueling",
-    "fuel delivery services",
-    "iot telemetry tank monitoring",
-    "zyphuel apk download",
-    "lpg cylinder delivery",
-    "calibrated fuel fleet",
-    "commercial generator diesel",
-    "emergency fuel delivery",
-    "fuel sensor telemetry",
-    "diesel price today",
-    "smart fuel management",
-    "lahore fuel supply",
-    "backup generator diesel",
-    "zyphuel customer support"
+    "Zyphuel",
+    "Zyphuel fuel delivery",
+    "Zyphuel Lahore",
+    "Zyphuel Pakistan",
+    "Zyphuel doorstep fuel delivery",
+    "Zyphuel generator diesel",
+    "Zyphuel online fuel booking",
+    "Zyphuel order portal",
+    "Zyphuel apk download",
+    "Zyphuel app android",
+    "Zyphuel Muhammad Daniyal",
+    "Zyphuel CEO Muhammad Daniyal Lahore",
+    "Zyphuel calibrated telemetry fleet",
+    "Zyphuel IoT fuel telemetry",
+    "Zyphuel blog fuel delivery",
+    "Zyphuel 24/7 helpline emergency fuel",
+    "Zyphuel daily diesel rates lahore"
 ]
 
 SEARCH_ENDPOINTS = [
@@ -102,20 +104,18 @@ SEARCH_ENDPOINTS = [
     "/services?search={query}",
 ]
 
-USER_AGENTS = [
-    # Chrome Windows
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-    # Chrome Mac
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-    # Safari Mac
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15",
-    # Firefox Windows
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:129.0) Gecko/20100101 Firefox/129.0",
-    # iPhone iOS
-    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
-    # Android Chrome
-    "Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.6613.88 Mobile Safari/537.36"
-]
+try:
+    from config import BROWSER_USER_AGENTS as USER_AGENTS
+except ImportError:
+    USER_AGENTS = [
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15",
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+        "Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.6668.70 Mobile Safari/537.36"
+    ]
+
 
 def generate_request_urls(rounds: int, search_ratio: float, cache_bust: bool = False) -> List[Dict[str, Any]]:
     """Builds a balanced list of page visits and search query requests."""

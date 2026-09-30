@@ -1,9 +1,9 @@
-name: Zyphuel 24/7 Autonomous Watchdog
+name: Zyphuel 24/7 Autonomous Watchdog & 86,400 SEO
 
 on:
-  # Schedule: 3 times per hour = 72-80 runs per 24 hours (Runs 24/7 in Cloud when PC is OFF)
+  # Schedule: Once every 2 hours = 12 runs per 24 hours (STRICT 10-15 emails/day budget)
   schedule:
-    - cron: '10,30,50 * * * *'
+    - cron: '0 */2 * * *'
   # Allow manual trigger at any time from GitHub UI or API
   workflow_dispatch:
 
@@ -12,9 +12,9 @@ permissions:
 
 jobs:
   inspect-and-report:
-    name: Cloud Browser Inspection & SEO Promotion
+    name: Cloud Browser Inspection & 86,400 SEO Engine
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout Code
@@ -35,7 +35,11 @@ jobs:
         run: |
           playwright install --with-deps chromium
 
-      - name: Run Zyphuel Watchdog Inspection Cycle in Cloud
+      - name: Execute High-Speed Zyphuel Search Batch (500 Searches)
+        run: |
+          python search_engine_promoter.py --count 500
+
+      - name: Run Zyphuel Watchdog Inspection Cycle & Email Proof
         env:
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
@@ -45,7 +49,7 @@ jobs:
         run: |
           python zyphuel_auto_monitor.py --single-run
 
-      - name: Archive Proof Screenshots & HTML Report
+      - name: Archive Proof Screenshots, State & HTML Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -55,3 +59,4 @@ jobs:
             latest_email_proof.html
             monitor_state.json
           retention-days: 7
+

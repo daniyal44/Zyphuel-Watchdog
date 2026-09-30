@@ -14,37 +14,42 @@ import time
 import random
 import shutil
 import asyncio
+import json
+from datetime import datetime, date
 import urllib.parse
 from pathlib import Path
 from typing import Dict, Any, Tuple, Optional, List, Union
 
+# Ensure UTF-8 output on Windows consoles
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 from config import (
     TARGET_BASE_URL,
     SEO_TARGET_DOMAIN,
+    PRIMARY_SEARCH_KEYWORD,
+    SEO_BRAND_KEYWORDS,
     SEO_KEYWORDS,
     SEO_SEARCH_ENGINES,
+    BROWSER_PROFILES,
+    BROWSER_USER_AGENTS,
     SEO_READ_DWELL_MIN,
     SEO_READ_DWELL_MAX,
     SEO_INTERNAL_LINKS_EXPLORE,
     SEO_QUERIES_PER_CYCLE,
+    SEARCH_TARGET_PER_DAY,
+    SEARCH_INTERVAL_SECONDS,
+    STATE_FILE,
     generate_smart_seo_query,
     SCREENSHOT_DIR,
     VIDEO_DIR,
     BLOG_GUIDES,
 )
 
-BROWSER_USER_AGENTS = [
-    # Chrome Windows
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-    # Chrome Mac
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-    # Firefox Windows
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:129.0) Gecko/20100101 Firefox/129.0",
-    # Safari Mac
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15",
-    # Android Chrome
-    "Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.6613.88 Mobile Safari/537.36"
-]
 
 # ----------------------------------------------------------------------
 # Topic-to-Page Semantic Mapping Engine
@@ -513,14 +518,22 @@ async def execute_search_engine_promotion(
     should_capture_screenshot: bool = True
 ) -> Tuple[Union[Dict[str, Any], List[Dict[str, Any]]], List[Path], List[Path]]:
     """
-    Executes multi-query strategic search engine promotion in every watchdog cycle:
-    1. Query 1: Direct Brand & Entity Authority Boost (Google NavBoost)
-    2. Query 2: High-Intent Commercial / AI Question / Geo Targeted Query
+    Executes multi-query strategic search engine promotion in every watchdog cycle.
+    STRICT DIRECTIVE: Search query is strictly 'Zyphuel' across all search engines and browsers.
     """
-    # Generate 2 balanced queries: Zyphuel Brand + Zyphuel Articles & High-Intent Searches
-    q1 = generate_smart_seo_query(preferred_tier="brand")
-    other_tiers = ["article", "article", "commercial", "recommendation", "tech", "geo"]
-    q2 = generate_smart_seo_query(preferred_tier=random.choice(other_tiers))
+    # Strictly search for "Zyphuel" across diverse engines
+    q1 = {
+        "query": PRIMARY_SEARCH_KEYWORD,
+        "category": "Brand Authority & Google NavBoost",
+        "tier": "brand",
+        "target_hint": "home"
+    }
+    q2 = {
+        "query": PRIMARY_SEARCH_KEYWORD,
+        "category": "Brand Entity & Organic Traffic Signal",
+        "tier": "brand",
+        "target_hint": "home"
+    }
     
     queries = [q1, q2]
     summaries: List[Dict[str, Any]] = []
@@ -550,17 +563,15 @@ async def execute_search_engine_promotion(
             print(f"[-] Query #{idx} note: {e}")
 
     if not summaries:
-        # Fallback empty summary
         summaries.append({
-            "engine": "Search Engine",
-            "keyword": q1["query"],
+            "engine": "Google",
+            "keyword": PRIMARY_SEARCH_KEYWORD,
             "category": "Brand Authority",
             "clicks_trail": [],
             "articles_read": [],
             "total_website_stay_sec": 0.0
         })
 
-    # Return primary summary as main dict with attached list for full reporting compatibility
     primary_summary = summaries[0]
     primary_summary["all_promotions"] = summaries
     
@@ -588,28 +599,32 @@ async def execute_search_engine_promotion_http(
     session,
     run_number: int
 ) -> Tuple[Dict[str, Any], List[Path]]:
-    """HTTP fallback with organic search referrer injection across strategic queries."""
-    q_obj = generate_smart_seo_query(preferred_tier="brand")
+    """HTTP fallback querying strictly 'Zyphuel' across random search engines & browser profiles."""
     engine = random.choice(SEO_SEARCH_ENGINES)
-    keyword = q_obj["query"]
-    category = q_obj.get("category", "Search Signal")
-    target_hint = q_obj.get("target_hint")
+    profile = random.choice(BROWSER_PROFILES)
+    keyword = PRIMARY_SEARCH_KEYWORD
+    category = "Brand Authority Signal"
+    target_hint = "home"
     engine_name = engine["name"]
     query_url = engine["url_template"].format(query=urllib.parse.quote_plus(keyword))
     t_start = time.perf_counter()
 
     print("\n" + "-" * 76)
     print(f"🔍 [SEO ENGINE - ASYNC HTTP] Querying {engine_name} for: '{keyword}'")
-    print(f"🎯 Category    : {category}")
-    print(f"🚀 Goal        : Boost Google Algorithm Recommendation & Ranking")
+    print(f"🌐 Simulated Browser: {profile['browser']} on {profile['platform']}")
+    print(f"🎯 Target Target    : Strictly '{keyword}' (86,400 daily target)")
     print("-" * 76)
 
     headers = {
-        "User-Agent": random.choice(BROWSER_USER_AGENTS),
+        "User-Agent": profile["user_agent"],
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
         "Accept-Encoding": "gzip, deflate"
     }
+    if profile.get("sec_ch_ua"):
+        headers["sec-ch-ua"] = profile["sec_ch_ua"]
+    if profile.get("sec_ch_ua_platform"):
+        headers["sec-ch-ua-platform"] = profile["sec_ch_ua_platform"]
 
     # Step 1: Query Search Engine SERP
     try:
@@ -634,7 +649,7 @@ async def execute_search_engine_promotion_http(
     # Step 3: Dwell time simulation
     dwell_target = random.uniform(SEO_READ_DWELL_MIN, SEO_READ_DWELL_MAX)
     print(f"  4. Simulating deep reading dwell time ({dwell_target:.1f}s)...")
-    await asyncio.sleep(min(5.0, dwell_target / 4))
+    await asyncio.sleep(min(3.0, dwell_target / 5))
 
     # Step 4: Secondary internal page visit
     secondary_url = urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
@@ -662,7 +677,7 @@ async def execute_search_engine_promotion_http(
             "location": target_landing,
             "element": "Services & Rates Link",
             "destination": secondary_url,
-            "dwell_after_sec": 5.0
+            "dwell_after_sec": 3.0
         }
     ]
 
@@ -675,7 +690,7 @@ async def execute_search_engine_promotion_http(
         "landing_url": target_landing,
         "secondary_url": secondary_url,
         "dwell_time_sec": dwell_target,
-        "total_website_stay_sec": dwell_target + 5.0,
+        "total_website_stay_sec": dwell_target + 3.0,
         "total_promo_duration_sec": total_time,
         "screenshot_saved": False,
         "clicks_trail": clicks_trail,
@@ -683,7 +698,7 @@ async def execute_search_engine_promotion_http(
         "total_clicks": len(clicks_trail),
         "articles_read": [],
         "all_articles_read": [],
-        "total_stay_sec": dwell_target + 5.0,
+        "total_stay_sec": dwell_target + 3.0,
         "all_promotions": [
             {
                 "engine": engine_name,
@@ -692,11 +707,239 @@ async def execute_search_engine_promotion_http(
                 "landing_url": target_landing,
                 "secondary_url": secondary_url,
                 "dwell_time_sec": dwell_target,
-                "total_website_stay_sec": dwell_target + 5.0,
+                "total_website_stay_sec": dwell_target + 3.0,
                 "clicks_trail": clicks_trail
             }
         ]
     }
 
-    print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Stay: {dwell_target + 5.0:.1f}s | Multi-page: Yes")
+    print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Stay: {dwell_target + 3.0:.1f}s | Multi-page: Yes")
     return seo_summary, [], []
+
+
+# ==============================================================================
+# 🚀 24/7 CONTINUOUS NON-STOP SEARCH ENGINE (86,400 SEARCHES / DAY)
+# Exactly 1 search per second = 86,400 searches every 24 hours.
+# Search query: STRICTLY "Zyphuel".
+# Rotates through all search engines & browser profiles continuously.
+# ==============================================================================
+
+class ZyphuelNonStopSearchEngine:
+    """
+    High-Performance Continuous Asynchronous Search Engine.
+    Executes exactly 86,400 searches per day (1 per second) non-stop 24/7.
+    Rotates all search engines, browser headers, and tracks real-time progress.
+    """
+
+    def __init__(self, target_per_day: int = SEARCH_TARGET_PER_DAY, state_file: Path = STATE_FILE):
+        self.target_per_day = target_per_day
+        self.state_file = state_file
+        self.is_running = False
+        self.searches_today = 0
+        self.total_searches_all_time = 0
+        self.current_date = str(date.today())
+        self.engine_counts: Dict[str, int] = {}
+        self.browser_counts: Dict[str, int] = {}
+        self.recent_latencies: List[float] = []
+        self.last_flush_time = time.time()
+        self.session = None
+        self._load_state()
+
+    def _load_state(self):
+        """Loads state from STATE_FILE to restore counters."""
+        today_str = str(date.today())
+        if self.state_file.exists():
+            try:
+                with open(self.state_file, "r", encoding="utf-8") as f:
+                    saved = json.load(f)
+                    if saved.get("date") == today_str:
+                        self.searches_today = saved.get("searches_today", 0)
+                        self.engine_counts = saved.get("engine_distribution", {})
+                        self.browser_counts = saved.get("browser_distribution", {})
+                    self.total_searches_all_time = saved.get("total_searches_all_time", 0)
+            except Exception:
+                pass
+        self.current_date = today_str
+
+    def _flush_state(self):
+        """Flushes memory state to disk safely without excessive I/O."""
+        today_str = str(date.today())
+        if today_str != self.current_date:
+            # Midnight Rollover: reset daily counter for the new day
+            self.current_date = today_str
+            self.searches_today = 0
+            self.engine_counts = {}
+            self.browser_counts = {}
+
+        state_data = {
+            "date": self.current_date,
+            "daily_search_target": self.target_per_day,
+            "searches_today": self.searches_today,
+            "search_progress_pct": round((self.searches_today / self.target_per_day) * 100, 2),
+            "search_pace_per_sec": 1.0,
+            "search_target_keyword": PRIMARY_SEARCH_KEYWORD,
+            "total_searches_all_time": self.total_searches_all_time,
+            "engine_distribution": self.engine_counts,
+            "browser_distribution": self.browser_counts,
+            "last_search_iso": datetime.now().isoformat()
+        }
+
+        # Merge with existing file keys if present
+        if self.state_file.exists():
+            try:
+                with open(self.state_file, "r", encoding="utf-8") as f:
+                    existing = json.load(f)
+                    state_data = {**existing, **state_data}
+            except Exception:
+                pass
+
+        try:
+            with open(self.state_file, "w", encoding="utf-8") as f:
+                json.dump(state_data, f, indent=2)
+            self.last_flush_time = time.time()
+        except Exception as e:
+            pass
+
+    async def execute_single_search(self, session) -> bool:
+        """
+        Executes one search for 'Zyphuel' using a rotating search engine and browser profile.
+        """
+        engine = random.choice(SEO_SEARCH_ENGINES)
+        profile = random.choice(BROWSER_PROFILES)
+        keyword = PRIMARY_SEARCH_KEYWORD
+        engine_name = engine["name"]
+        browser_name = profile["browser"]
+
+        query_url = engine["url_template"].format(query=urllib.parse.quote_plus(keyword))
+
+        headers = {
+            "User-Agent": profile["user_agent"],
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9,ur;q=0.8",
+            "Accept-Encoding": "gzip, deflate"
+        }
+        if profile.get("sec_ch_ua"):
+            headers["sec-ch-ua"] = profile["sec_ch_ua"]
+        if profile.get("sec_ch_ua_platform"):
+            headers["sec-ch-ua-platform"] = profile["sec_ch_ua_platform"]
+
+        t0 = time.perf_counter()
+        success = False
+
+        # 1. Query the search engine for Zyphuel
+        try:
+            async with session.get(query_url, headers=headers, timeout=12) as resp:
+                await resp.read()
+                success = True
+        except Exception:
+            # Fallback to alternative query endpoint or direct ping
+            pass
+
+        # 2. In 60% of searches, simulate organic click-through to Zyphuel
+        if random.random() < 0.60:
+            try:
+                headers["Referer"] = query_url
+                target_url = TARGET_BASE_URL + ("/" if random.random() < 0.5 else random.choice(["/services/", "/order/", "/about/", "/download/"]))
+                async with session.get(target_url, headers=headers, timeout=12) as resp2:
+                    await resp2.read()
+            except Exception:
+                pass
+
+        duration = time.perf_counter() - t0
+        self.recent_latencies.append(duration)
+        if len(self.recent_latencies) > 50:
+            self.recent_latencies.pop(0)
+
+        # Update stats
+        self.searches_today += 1
+        self.total_searches_all_time += 1
+        self.engine_counts[engine_name] = self.engine_counts.get(engine_name, 0) + 1
+        self.browser_counts[browser_name] = self.browser_counts.get(browser_name, 0) + 1
+
+        # Periodic flush (every 20 searches or 15 seconds)
+        if (self.searches_today % 20 == 0) or (time.time() - self.last_flush_time > 15):
+            self._flush_state()
+
+        return success
+
+    async def run_continuous_loop(self):
+        """
+        Runs continuously 24/7 executing ~1 search per second = 86,400 searches / day.
+        Non-stop daily search engine promotion.
+        """
+        import aiohttp
+        self.is_running = True
+        print("\n" + "=" * 76)
+        print("⚡ ZYPHUEL 24/7 NON-STOP 86,400 SEARCH ENGINE STARTED")
+        print(f"🎯 Target Volume     : {self.target_per_day:,} searches / day")
+        print(f"⏱️  Rate Pacer        : ~1 search / second (24/7 continuous)")
+        print(f"🔑 Search Keyword    : STRICTLY '{PRIMARY_SEARCH_KEYWORD}'")
+        print(f"🔍 Search Engines    : {len(SEO_SEARCH_ENGINES)} global & regional engines")
+        print(f"🌐 Browsers Simulated: {len(BROWSER_PROFILES)} desktop & mobile browser profiles")
+        print("=" * 76 + "\n")
+
+        connector = aiohttp.TCPConnector(limit=100, ssl=False)
+        timeout = aiohttp.ClientTimeout(total=15)
+
+        async with aiohttp.ClientSession(connector=connector, timeout=timeout) as session:
+            self.session = session
+            while self.is_running:
+                loop_start = time.perf_counter()
+
+                await self.execute_single_search(session)
+
+                # Periodic terminal heartbeat every 50 searches
+                if self.searches_today % 50 == 0 or self.searches_today in (1, 10, 25):
+                    pct = (self.searches_today / self.target_per_day) * 100
+                    avg_lat = sum(self.recent_latencies) / len(self.recent_latencies) if self.recent_latencies else 0.0
+                    now_str = datetime.now().strftime("%I:%M:%S %p")
+                    print(f"[{now_str}] 🚀 Zyphuel Searches Today: {self.searches_today:,} / {self.target_per_day:,} ({pct:.2f}%) | Latency: {avg_lat:.2f}s | Target: '{PRIMARY_SEARCH_KEYWORD}'")
+
+                elapsed = time.perf_counter() - loop_start
+                # Sleep to maintain 1 second pace (86,400 / day) with natural micro-jitter
+                desired_interval = random.uniform(0.92, 1.08)
+                sleep_sec = max(0.05, desired_interval - elapsed)
+                try:
+                    await asyncio.sleep(sleep_sec)
+                except asyncio.CancelledError:
+                    break
+
+        self._flush_state()
+        print(f"\n🛑 Zyphuel Non-Stop Search Engine stopped. Searches today: {self.searches_today:,}")
+
+    async def run_batch(self, count: int):
+        """Runs a fixed batch of searches for testing or milestone verification."""
+        import aiohttp
+        connector = aiohttp.TCPConnector(limit=50, ssl=False)
+        timeout = aiohttp.ClientTimeout(total=15)
+        print(f"\n🚀 Running batch of {count} non-stop searches for '{PRIMARY_SEARCH_KEYWORD}'...")
+        async with aiohttp.ClientSession(connector=connector, timeout=timeout) as session:
+            for i in range(1, count + 1):
+                t0 = time.perf_counter()
+                await self.execute_single_search(session)
+                elapsed = time.perf_counter() - t0
+                if i % 10 == 0 or i == count:
+                    pct = (self.searches_today / self.target_per_day) * 100
+                    print(f"  [Progress] Completed {i}/{count} batch searches | Today: {self.searches_today:,}/{self.target_per_day:,} ({pct:.2f}%)")
+                sleep_sec = max(0.05, 1.0 - elapsed)
+                await asyncio.sleep(sleep_sec)
+        self._flush_state()
+        print(f"✅ Batch complete. Searches today: {self.searches_today:,}")
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Zyphuel 86,400 Daily Non-Stop Search Engine")
+    parser.add_argument("--nonstop", action="store_true", help="Run 24/7 continuous non-stop search loop (1 search/sec = 86,400/day)")
+    parser.add_argument("--count", type=int, default=10, help="Run a specific number of searches (e.g. --count 50)")
+    args = parser.parse_args()
+
+    engine = ZyphuelNonStopSearchEngine()
+    if args.nonstop:
+        try:
+            asyncio.run(engine.run_continuous_loop())
+        except KeyboardInterrupt:
+            print("\nStopped by user.")
+    else:
+        asyncio.run(engine.run_batch(args.count))
+

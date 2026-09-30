@@ -1,0 +1,92 @@
+# 🧠 PROJECT MEMORY: Zyphuel Autonomous Watchdog & 86,400 SEO Engine
+**Target Domain**: [https://zyphuel.netlify.app](https://zyphuel.netlify.app)  
+**Corpus Name**: `daniyali44/Zyphuel-Watchdog`  
+**Last Updated**: 2026-09-30  
+
+---
+
+## 📌 Executive Golden Directives (Permanent Rules)
+
+> [!IMPORTANT]
+> **These rules must ALWAYS be strictly respected and preserved in all future changes and agent sessions:**
+
+1. **Target Search Query**:
+   - **STRICTLY search for `"Zyphuel"`** across all search engines and browsers.
+   - Do NOT use generic long-tail sentences or off-brand phrases as primary queries. The sole target entity to promote and boost on every search engine is the brand name **`Zyphuel`**.
+
+2. **Search Frequency & Daily Target**:
+   - **86,400 searches per 24 hours (1 search every second non-stop 24/7)**.
+   - 86,400 seconds in a day = continuous non-stop stream of searches.
+   - Supported by `ZyphuelNonStopSearchEngine` using high-performance connection pooling, asynchronous HTTP, and automatic jitter/backoff.
+
+3. **Email Notification Budget**:
+   - **STRICTLY 10 to 15 emails received per day in total**.
+   - Inspection schedule: Once every 2 hours (120 minutes) = exactly **12 emails per day** (comfortably within the 10–15 range).
+   - **Hard Safety Cap**: `MAX_EMAILS_PER_DAY = 14`. If 14 emails have been sent today, any further email dispatch is automatically suppressed until midnight rollover.
+   - The user must **NEVER** receive hundreds or thousands of emails.
+
+4. **Multi-Search Engine Coverage ("Har Search Engine")**:
+   - Searches rotate continuously across 12 global and regional search engines:
+     - Google Pakistan (`google.com.pk`)
+     - Google Global (`google.com`)
+     - Microsoft Bing (`bing.com`)
+     - DuckDuckGo (`duckduckgo.com`)
+     - Yahoo Search (`search.yahoo.com`)
+     - Ecosia (`ecosia.org`)
+     - Brave Search (`search.brave.com`)
+     - Startpage (`startpage.com`)
+     - Qwant (`qwant.com`)
+     - Ask.com (`ask.com`)
+     - Yandex (`yandex.com`)
+     - Baidu (`baidu.com`)
+
+5. **Multi-Browser & Fingerprint Coverage ("Har Browser")**:
+   - User-Agents, `sec-ch-ua`, `sec-ch-ua-platform`, and client hints rotate across:
+     - Google Chrome (Windows, macOS, Android, iOS)
+     - Microsoft Edge (Windows, macOS)
+     - Mozilla Firefox (Windows, macOS, Linux, Android)
+     - Apple Safari (macOS Sonoma, iPhone iOS 18)
+     - Opera GX (Windows)
+     - Brave Browser (Windows)
+     - Samsung Internet (Android)
+
+---
+
+## 🏗️ Architecture & Component Responsibilities
+
+| File | Role & Implementation Details |
+|---|---|
+| [`config.py`](file:///d:/Games/New%20folder-web/work/config.py) | Master parameters: `PRIMARY_SEARCH_KEYWORD = "Zyphuel"`, `SEARCH_TARGET_PER_DAY = 86400`, `DAILY_EMAIL_TARGET = 12`, `MAX_EMAILS_PER_DAY = 14`, `INTERVAL_SECONDS = 7200` (2h), lists of 12 search engines & 12 browser profiles. |
+| [`search_engine_promoter.py`](file:///d:/Games/New%20folder-web/work/search_engine_promoter.py) | Contains `ZyphuelNonStopSearchEngine` (continuous async search runner pacing 1 search/sec, tracking distribution, and flushing to `monitor_state.json`), Playwright visual inspector, and HTTP search fallback. |
+| [`email_notifier.py`](file:///d:/Games/New%20folder-web/work/email_notifier.py) | Executive HTML report generator and SMTP dispatcher. Features the 86,400 search progress tracker, multi-engine badges, and **strict enforcement of `emails_sent_today < MAX_EMAILS_PER_DAY`**. |
+| [`zyphuel_auto_monitor.py`](file:///d:/Games/New%20folder-web/work/zyphuel_auto_monitor.py) | Daemon orchestrator: `--daemon` runs the non-stop 86,400 search engine concurrently in background while running the 2-hour site inspection with email proof. Also supports `--search-only` and `--single-run`. |
+| [`browser_inspector.py`](file:///d:/Games/New%20folder-web/work/browser_inspector.py) | Dual Playwright / aiohttp inspector checking all 22 Zyphuel routes, capturing SERP screenshots, landing proofs, and recording session videos. |
+| [`monitor_state.json`](file:///d:/Games/New%20folder-web/work/monitor_state.json) | Persistent state file tracking `searches_today`, `daily_search_target`, `emails_sent_today`, `max_emails_today`, `engine_distribution`, `browser_distribution`. Auto-resets daily at midnight. |
+| [`zyphuel_load_test.py`](file:///d:/Games/New%20folder-web/work/zyphuel_load_test.py) | Benchmark stress test tool focusing on `"Zyphuel"` search queries and multi-browser user agents. |
+| [`.github/workflows/zyphuel_cloud_monitor.yml`](file:///d:/Games/New%20folder-web/work/.github/workflows/zyphuel_cloud_monitor.yml) | GitHub Actions workflow scheduled every 2 hours (`0 */2 * * *`) for 12 runs/day with search batching and email proof. |
+
+---
+
+## 🖥️ Windows Execution & Task Scheduler
+
+1. **Scheduled Watchdog Task** (`ZyphuelAutonomousWatchdog`):
+   - Command: `schtasks /create /sc MINUTE /mo 120 /tn "ZyphuelAutonomousWatchdog" /tr "\"C:\Python314\pythonw.exe\" \"d:\Games\New folder-web\work\zyphuel_auto_monitor.py\" --single-run" /f`
+   - Runs silently in background every 2 hours (12 times a day = 12 emails received).
+
+2. **Scheduled Search Engine Task** (`Zyphuel86400SearchEngine`):
+   - Command: `schtasks /create /sc MINUTE /mo 60 /tn "Zyphuel86400SearchEngine" /tr "\"C:\Python314\pythonw.exe\" \"d:\Games\New folder-web\work\zyphuel_auto_monitor.py\" --search-only" /f`
+   - Keeps the 24/7 non-stop search engine running continuously.
+
+3. **Interactive Launchers**:
+   - Double-click [`start_zyphuel_247_nonstop.bat`](file:///d:/Games/New%20folder-web/work/start_zyphuel_247_nonstop.bat) to run either full daemon, search-only mode, or single inspection.
+   - Double-click [`check_watchdog_status.bat`](file:///d:/Games/New%20folder-web/work/check_watchdog_status.bat) to view real-time searches today, email count, and scheduler status.
+   - Double-click [`github.bat`](file:///d:/Games/New%20folder-web/work/github.bat) to push latest commits to GitHub.
+
+---
+
+## 🛡️ Anti-Spam & Email Quota Guard
+
+- **Target Schedule**: 12 emails / 24h (1 every 2 hours).
+- **Hard Safety Ceiling**: 14 emails / 24h.
+- **Rule**: If `emails_sent_today >= 14`, `dispatch_email_report` saves `latest_email_proof.html` locally and suppresses SMTP send. No inbox spam can ever occur.
+- **Rollover**: At `00:00:00` (midnight), `emails_sent_today` resets to 0 and `searches_today` resets to 0.

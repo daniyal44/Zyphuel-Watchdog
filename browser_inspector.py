@@ -13,6 +13,15 @@ import urllib.parse
 from pathlib import Path
 from typing import List, Dict, Any, Tuple, Optional
 
+# Ensure UTF-8 output on Windows consoles
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+
 from config import (
     TARGET_BASE_URL,
     PAGE_ROUTES,
@@ -317,7 +326,8 @@ async def run_aiohttp_suite(
     conn = aiohttp.TCPConnector(limit=10)
     async with aiohttp.ClientSession(connector=conn) as session:
         # Phase 1: Search Engine Promotion via HTTP Referrer Injection
-        seo_summary, _ = await execute_search_engine_promotion_http(session, run_number)
+        seo_summary, _, _ = await execute_search_engine_promotion_http(session, run_number)
+
 
         # Phase 2: Inspect All Zyphuel Pages
         print("\n" + "-" * 76)

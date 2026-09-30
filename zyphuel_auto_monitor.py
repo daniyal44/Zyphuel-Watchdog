@@ -34,9 +34,14 @@ from config import (
     STATE_FILE,
     RECIPIENT_EMAIL,
     TARGET_BASE_URL,
+    PRIMARY_SEARCH_KEYWORD,
+    SEARCH_TARGET_PER_DAY,
+    DAILY_EMAIL_TARGET,
+    MAX_EMAILS_PER_DAY,
 )
 from browser_inspector import run_full_site_inspection
 from email_notifier import dispatch_email_report
+from search_engine_promoter import ZyphuelNonStopSearchEngine
 
 def load_or_update_state(
     run_increment: bool = True,
@@ -48,7 +53,7 @@ def load_or_update_state(
     articles_read_count: int = 0
 ) -> Dict[str, Any]:
     """
-    Tracks runs, queries, clicks, dwell time, and articles read per day in STATE_FILE.
+    Tracks runs, queries, clicks, dwell time, searches today, and articles read in STATE_FILE.
     Resets daily counters at midnight.
     """
     today_str = str(date.today())
@@ -62,6 +67,12 @@ def load_or_update_state(
         "total_clicks_today": 0,
         "total_dwell_sec_today": 0.0,
         "articles_read_today": 0,
+        "daily_search_target": SEARCH_TARGET_PER_DAY,
+        "searches_today": 0,
+        "search_pace_per_sec": 1.0,
+        "search_target_keyword": PRIMARY_SEARCH_KEYWORD,
+        "emails_sent_today": 0,
+        "max_emails_today": MAX_EMAILS_PER_DAY,
         "last_run_iso": datetime.now().isoformat()
     }
     state = default_state.copy()
@@ -74,6 +85,7 @@ def load_or_update_state(
                     state = {**default_state, **saved}
                 else:
                     state["total_runs_all_time"] = saved.get("total_runs_all_time", 0)
+                    state["total_searches_all_time"] = saved.get("total_searches_all_time", 0)
         except Exception:
             pass
 
@@ -87,6 +99,9 @@ def load_or_update_state(
     state["total_clicks_today"] += clicks_count
     state["total_dwell_sec_today"] = round(state["total_dwell_sec_today"] + dwell_sec, 2)
     state["articles_read_today"] += articles_read_count
+    state["daily_search_target"] = SEARCH_TARGET_PER_DAY
+    state["search_target_keyword"] = PRIMARY_SEARCH_KEYWORD
+    state["max_emails_today"] = MAX_EMAILS_PER_DAY
     state["last_run_iso"] = datetime.now().isoformat()
 
     try:
@@ -105,7 +120,8 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
     print("\n" + "#" * 76)
     print(f"⏰ EXECUTING WATCHDOG & SEO PROMOTION CYCLE [Run {run_number} of {RUNS_PER_DAY} for {date.today()}]")
     print(f"🎯 Target       : {TARGET_BASE_URL}")
-    print(f"📧 Proof To     : {RECIPIENT_EMAIL}")
+    print(f"📧 Proof To     : {RECIPIENT_EMAIL} (Strict Budget: 10-15 Emails / Day)")
+    print(f"⚡ Searches Today: {initial_state.get('searches_today', 0):,} / {SEARCH_TARGET_PER_DAY:,} ('{PRIMARY_SEARCH_KEYWORD}')")
     print(f"🕒 Timestamp    : {datetime.now().strftime('%Y-%m-%d %I:%M:%S %p')}")
     print("#" * 76)
 
@@ -118,7 +134,7 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
         # Calculate cycle metrics for daily accumulation
         promos = (seo_summary.get("all_promotions") or [seo_summary]) if seo_summary else []
         queries_cnt = len(promos)
-        brand_cnt = sum(1 for p in promos if p.get("tier") == "brand" or "Brand" in p.get("category", ""))
+        brand_cnt = sum(1 for p in promos if p.get("tier") == "brand" or "Brand" in p.get("category", "") or p.get("keyword") == PRIMARY_SEARCH_KEYWORD)
         article_cnt = sum(1 for p in promos if p.get("tier") == "article" or "Article" in p.get("category", ""))
         clicks_cnt = seo_summary.get("total_clicks", 0) if seo_summary else 0
         dwell_sec = seo_summary.get("total_website_stay_sec", 0.0) if seo_summary else 0.0
@@ -152,65 +168,88 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
         return False
 
 async def daemon_loop(interval: int, headless: bool, max_cycles: Optional[int] = None):
-    """Continuous 24/7 background scheduler loop."""
+    """
+    Continuous 24/7 background scheduler loop:
+    1. Runs the 24/7 Non-Stop 86,400 Search Engine (1 search/sec for 'Zyphuel').
+    2. Runs periodic visual website inspection & email proof delivery (12 emails/day, every 2 hours).
+    """
     print("\n" + "=" * 76)
-    print("🚀 ZYPHUEL 24/7 AUTONOMOUS WATCHDOG & SEO PROMOTER STARTED")
-    print(f"⏱️  Interval       : Every {interval} seconds (~{interval // 60} minutes)")
-    print(f"🔄 Daily Target   : {RUNS_PER_DAY} runs per 24 hours")
+    print("🚀 ZYPHUEL 24/7 AUTONOMOUS WATCHDOG & 86,400 NON-STOP SEARCH ENGINE")
+    print(f"⏱️  Watchdog Interval : Every {interval} seconds (~{interval // 60} minutes)")
+    print(f"🔄 Daily Email Target: {RUNS_PER_DAY} milestone reports per day (STRICT 10-15 LIMIT)")
+    print(f"⚡ Search Target     : {SEARCH_TARGET_PER_DAY:,} searches / day (1 per second non-stop)")
+    print(f"🔑 Search Keyword    : STRICTLY '{PRIMARY_SEARCH_KEYWORD}'")
     if max_cycles:
-        print(f"🎯 Cycles Limit   : Running {max_cycles} cycles in this session")
-    print(f"📧 Proof Delivery : {RECIPIENT_EMAIL}")
+        print(f"🎯 Cycles Limit      : Running {max_cycles} cycles in this session")
+    print(f"📧 Proof Delivery    : {RECIPIENT_EMAIL}")
     print("=" * 76 + "\n")
 
+    # Start non-stop 86,400 search engine in background
+    search_engine = ZyphuelNonStopSearchEngine(target_per_day=SEARCH_TARGET_PER_DAY, state_file=STATE_FILE)
+    search_task = asyncio.create_task(search_engine.run_continuous_loop())
+
     cycle_count = 0
-    while True:
-        cycle_start = time.time()
-        await execute_monitor_cycle(headless=headless)
-        cycle_count += 1
+    try:
+        while True:
+            cycle_start = time.time()
+            await execute_monitor_cycle(headless=headless)
+            cycle_count += 1
 
-        if max_cycles and cycle_count >= max_cycles:
-            print(f"\n🏁 Completed all {max_cycles} scheduled cycles for this session. Exiting cleanly.")
-            break
+            if max_cycles and cycle_count >= max_cycles:
+                print(f"\n🏁 Completed all {max_cycles} scheduled cycles for this session. Exiting cleanly.")
+                break
 
-        elapsed = time.time() - cycle_start
-        sleep_time = max(5, interval - elapsed)
-        
-        next_run_dt = datetime.fromtimestamp(time.time() + sleep_time)
-        print(f"\n💤 Cycle complete. Next check scheduled at: {next_run_dt.strftime('%I:%M:%S %p')} (in {int(sleep_time)}s)")
-        print("-" * 76)
-        
-        try:
+            elapsed = time.time() - cycle_start
+            sleep_time = max(5, interval - elapsed)
+            
+            next_run_dt = datetime.fromtimestamp(time.time() + sleep_time)
+            print(f"\n💤 Cycle complete. Next inspection & email proof at: {next_run_dt.strftime('%I:%M:%S %p')} (in {int(sleep_time)}s)")
+            print(f"⚡ Background non-stop search engine actively searching '{PRIMARY_SEARCH_KEYWORD}' every second...")
+            print("-" * 76)
+            
             await asyncio.sleep(sleep_time)
+    finally:
+        search_engine.is_running = False
+        search_task.cancel()
+        try:
+            await search_task
         except asyncio.CancelledError:
-            break
+            pass
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Zyphuel Autonomous 24/7 Browser Monitor, SEO Promoter & Email Proof Dispatcher",
+        description="Zyphuel Autonomous 24/7 Browser Monitor, 86,400 Search Engine & Email Proof Dispatcher",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
   # Run a single inspection & SEO promotion cycle right now:
   python zyphuel_auto_monitor.py --single-run
 
-  # Run with a visible browser window (watch it search & read):
-  python zyphuel_auto_monitor.py --single-run --no-headless
+  # Run only the 24/7 non-stop 86,400 search engine loop (1 search/sec for Zyphuel):
+  python zyphuel_auto_monitor.py --search-only
 
-  # Start 24/7 background daemon (80 runs per day, every 18 mins):
+  # Start 24/7 background daemon (86,400 searches/day + 12 emails/day every 2 hours):
   python zyphuel_auto_monitor.py --daemon
         """
     )
     parser.add_argument("--single-run", action="store_true", help="Run once immediately, send email proof, and exit")
-    parser.add_argument("--daemon", action="store_true", help="Run continuously every 18 minutes (80 times per day)")
+    parser.add_argument("--search-only", action="store_true", help="Run 24/7 non-stop 86,400 searches/day for Zyphuel without full browser tests")
+    parser.add_argument("--daemon", action="store_true", help="Run 24/7 continuous search engine + scheduled watchdog (12 emails/day)")
     parser.add_argument("--no-headless", action="store_true", help="Show visible browser window during execution")
-    parser.add_argument("--interval", type=int, default=INTERVAL_SECONDS, help=f"Custom interval in seconds (default: {INTERVAL_SECONDS}s = 18 mins)")
+    parser.add_argument("--interval", type=int, default=INTERVAL_SECONDS, help=f"Custom interval in seconds (default: {INTERVAL_SECONDS}s = 2 hours)")
     parser.add_argument("--max-cycles", type=int, default=None, help="Maximum number of cycles to execute before terminating")
 
     args = parser.parse_args()
 
     headless = not args.no_headless
 
-    if args.daemon:
+    if args.search_only:
+        engine = ZyphuelNonStopSearchEngine(target_per_day=SEARCH_TARGET_PER_DAY, state_file=STATE_FILE)
+        try:
+            asyncio.run(engine.run_continuous_loop())
+        except KeyboardInterrupt:
+            print("\n🛑 Non-stop search engine stopped by user.")
+    elif args.daemon:
         try:
             asyncio.run(daemon_loop(interval=args.interval, headless=headless, max_cycles=args.max_cycles))
         except KeyboardInterrupt:
@@ -221,3 +260,4 @@ Examples:
 
 if __name__ == "__main__":
     main()
+

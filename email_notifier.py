@@ -35,7 +35,13 @@ from config import (
     SENDER_NAME,
     EMAIL_PREVIEW_HTML,
     TARGET_BASE_URL,
+    PRIMARY_SEARCH_KEYWORD,
+    SEARCH_TARGET_PER_DAY,
+    DAILY_EMAIL_TARGET,
+    MAX_EMAILS_PER_DAY,
+    STATE_FILE,
 )
+
 
 def build_html_report(
     run_number: int,
@@ -71,11 +77,69 @@ def build_html_report(
     total_dwell_sec_today = state_dict.get("total_dwell_sec_today", 0.0)
     articles_read_today = state_dict.get("articles_read_today", 0)
 
+    searches_today = state_dict.get("searches_today", 0)
+    search_target = state_dict.get("daily_search_target", SEARCH_TARGET_PER_DAY)
+    search_progress_pct = round((searches_today / search_target) * 100, 2) if search_target > 0 else 0.0
+    emails_sent_today = state_dict.get("emails_sent_today", run_number)
+    engine_dist = state_dict.get("engine_distribution", {})
+    browser_dist = state_dict.get("browser_distribution", {})
+
     # Metrics from cycle
     total_website_stay_sec = seo_summary.get("total_website_stay_sec", 0.0) if seo_summary else 0.0
     clicks_trail = seo_summary.get("clicks_trail", []) if seo_summary else []
     articles_read = seo_summary.get("articles_read_in_cycle", []) if seo_summary else []
     promos = seo_summary.get("all_promotions", [seo_summary]) if seo_summary else []
+
+    # ------------------------------------------------------------------
+    # 0. 86,400 Non-Stop Daily Zyphuel Searches & Strict Email Budget Card
+    # ------------------------------------------------------------------
+    eng_chips = "".join([f'<span style="display:inline-block;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#ffffff;border-radius:4px;padding:3px 8px;margin:2px;font-size:11px;">🔍 {k}: {v}</span>' for k, v in engine_dist.items()]) if engine_dist else '<span style="color:#cbd5e1;font-size:11px;">Google, Bing, DuckDuckGo, Yahoo, Ecosia, Brave, Startpage, Baidu, Yandex</span>'
+    brw_chips = "".join([f'<span style="display:inline-block;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#ffffff;border-radius:4px;padding:3px 8px;margin:2px;font-size:11px;">🌐 {k}: {v}</span>' for k, v in browser_dist.items()]) if browser_dist else '<span style="color:#cbd5e1;font-size:11px;">Chrome, Edge, Firefox, Safari, Opera GX, Brave, Samsung Internet</span>'
+
+    zyphuel_86400_card_html = f"""
+    <div style="background: linear-gradient(135deg, #090d16 0%, #1e1b4b 50%, #064e3b 100%); border-radius: 12px; padding: 20px 22px; margin-bottom: 22px; color: #ffffff; box-shadow: 0 6px 12px rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.15);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+            <div style="font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                ⚡ Zyphuel 86,400 Daily Non-Stop Searches Tracker
+            </div>
+            <span style="background: #10b981; color: #ffffff; font-size: 11px; padding: 4px 12px; border-radius: 9999px; font-weight: 800; letter-spacing: 0.5px;">
+                STRICT BUDGET: 10–15 EMAILS / DAY
+            </span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
+            <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 12px; text-align: center;">
+                <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Search Query</div>
+                <div style="font-size: 20px; font-weight: 800; color: #38bdf8; margin-top: 4px;">'{PRIMARY_SEARCH_KEYWORD}'</div>
+                <div style="font-size: 11px; color: #a7f3d0; margin-top: 2px;">Exclusive Brand Focus</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 12px; text-align: center;">
+                <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Searches Today</div>
+                <div style="font-size: 20px; font-weight: 800; color: #4ade80; margin-top: 4px;">{searches_today:,} / {search_target:,}</div>
+                <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">{search_progress_pct:.2f}% completed (1/sec pace)</div>
+            </div>
+            <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 12px; text-align: center;">
+                <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Email Dispatch Today</div>
+                <div style="font-size: 20px; font-weight: 800; color: #fbbf24; margin-top: 4px;">Email #{run_number} of {total_runs_day}</div>
+                <div style="font-size: 11px; color: #fde68a; margin-top: 2px;">Hard Cap: {MAX_EMAILS_PER_DAY} max/day</div>
+            </div>
+        </div>
+
+        <div style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 12px; margin-bottom: 10px;">
+            <div style="font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 6px;">
+                🔍 Multi-Search Engine Distribution:
+            </div>
+            <div>{eng_chips}</div>
+        </div>
+
+        <div style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 12px;">
+            <div style="font-size: 11px; font-weight: 700; color: #a78bfa; text-transform: uppercase; margin-bottom: 6px;">
+                🌐 Multi-Browser Profiles Simulated:
+            </div>
+            <div>{brw_chips}</div>
+        </div>
+    </div>
+    """
 
     # ------------------------------------------------------------------
     # 0. Live Browser Session Video Proof Card
@@ -427,8 +491,12 @@ def build_html_report(
             <!-- Cycle Metrics Banner -->
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-align: center; padding: 14px 10px;">
                 <div style="padding: 6px;">
-                    <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Daily Cycle</div>
+                    <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Daily Email</div>
                     <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-top: 2px;">{run_number} / {total_runs_day}</div>
+                </div>
+                <div style="padding: 6px; border-left: 1px solid #e2e8f0;">
+                    <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Zyphuel Searches</div>
+                    <div style="font-size: 18px; font-weight: 700; color: #10b981; margin-top: 2px;">{searches_today:,}</div>
                 </div>
                 <div style="padding: 6px; border-left: 1px solid #e2e8f0;">
                     <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Website Stay</div>
@@ -438,14 +506,11 @@ def build_html_report(
                     <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Browser Clicks</div>
                     <div style="font-size: 18px; font-weight: 700; color: #8b5cf6; margin-top: 2px;">{len(clicks_trail)} Clicks</div>
                 </div>
-                <div style="padding: 6px; border-left: 1px solid #e2e8f0;">
-                    <div style="font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase;">Articles Read</div>
-                    <div style="font-size: 18px; font-weight: 700; color: #10b981; margin-top: 2px;">{len(articles_read)} Read</div>
-                </div>
             </div>
 
             <!-- Content Body -->
             <div style="padding: 24px 28px;">
+                {zyphuel_86400_card_html}
                 {video_card_html}
                 {dwell_card_html}
                 {clicks_card_html}
@@ -496,7 +561,22 @@ def dispatch_email_report(
     video_paths: Optional[List[Path]] = None,
     state: Optional[Dict[str, Any]] = None
 ) -> bool:
-    """Sends the rich HTML report with screenshot and video attachments to RECIPIENT_EMAIL via SMTP."""
+    """
+    Sends the rich HTML report with screenshot and video attachments to RECIPIENT_EMAIL via SMTP.
+    STRICT ENFORCEMENT: Guarantees user receives strictly 10-15 emails per day in total.
+    """
+    import json
+    today_str = str(datetime.now().date())
+    emails_sent_today = 0
+    if STATE_FILE.exists():
+        try:
+            with open(STATE_FILE, "r", encoding="utf-8") as f:
+                cur_s = json.load(f)
+                if cur_s.get("date") == today_str:
+                    emails_sent_today = cur_s.get("emails_sent_today", 0)
+        except Exception:
+            pass
+
     screenshot_names = [p.name for p in screenshot_paths if p.exists()]
     video_names = [p.name for p in (video_paths or []) if p.exists()]
     html_content = build_html_report(
@@ -516,6 +596,16 @@ def dispatch_email_report(
     except Exception as e:
         print(f"[-] Could not save local email preview: {e}")
 
+    # Strict Daily Budget Check: Never exceed MAX_EMAILS_PER_DAY (14 max, strictly within 10-15)
+    if emails_sent_today >= MAX_EMAILS_PER_DAY:
+        print("\n" + "=" * 76)
+        print(f"⚠️  DAILY EMAIL BUDGET LIMIT REACHED: {emails_sent_today}/{MAX_EMAILS_PER_DAY} emails sent today.")
+        print(f"   Email dispatch suppressed to strictly guarantee only 10-15 emails/day are received.")
+        print(f"💾 Full HTML Email Preview saved locally to:")
+        print(f"   file:///{str(EMAIL_PREVIEW_HTML).replace('\\', '/')}")
+        print("=" * 76 + "\n")
+        return False
+
     if not SMTP_EMAIL or not SMTP_PASSWORD or "your_sender_gmail" in SMTP_EMAIL:
         print("\n" + "=" * 76)
         print("ℹ️  SMTP NOT CONFIGURED (LOCAL MOCK MODE)")
@@ -526,7 +616,8 @@ def dispatch_email_report(
         return False
 
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
-    subject = f"✅ Zyphuel Watchdog & SEO Proof [Run {run_number}/{total_runs_day}] - {now_str}"
+    email_seq = emails_sent_today + 1
+    subject = f"✅ Zyphuel Watchdog & 86,400 SEO Proof [Email {email_seq}/{total_runs_day} | Budget: 10-15/day] - {now_str}"
 
     msg = MIMEMultipart("mixed")
     msg["From"] = f"{SENDER_NAME} <{SMTP_EMAIL}>"
@@ -587,8 +678,25 @@ def dispatch_email_report(
         server.login(SMTP_EMAIL, SMTP_PASSWORD)
         server.sendmail(SMTP_EMAIL, [RECIPIENT_EMAIL], msg.as_string())
         server.quit()
-        print(f"✅ Email report, video & proof screenshots sent successfully to {RECIPIENT_EMAIL}!")
+
+        # Safely increment emails_sent_today counter in state file
+        if STATE_FILE.exists():
+            try:
+                with open(STATE_FILE, "r", encoding="utf-8") as f:
+                    cur_s = json.load(f)
+                if cur_s.get("date") == today_str:
+                    cur_s["emails_sent_today"] = emails_sent_today + 1
+                else:
+                    cur_s["date"] = today_str
+                    cur_s["emails_sent_today"] = 1
+                with open(STATE_FILE, "w", encoding="utf-8") as f:
+                    json.dump(cur_s, f, indent=2)
+            except Exception:
+                pass
+
+        print(f"✅ Email report #{email_seq} sent successfully to {RECIPIENT_EMAIL}! (Strict 10-15/day budget maintained)")
         return True
     except Exception as e:
         print(f"❌ Failed to dispatch email to {RECIPIENT_EMAIL}: {e}")
         return False
+

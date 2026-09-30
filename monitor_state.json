@@ -1,12 +1,31 @@
 {
   "date": "2026-09-30",
-  "runs_today": 5,
-  "total_runs_all_time": 16,
-  "queries_today": 8,
-  "brand_queries_today": 4,
+  "runs_today": 13,
+  "total_runs_all_time": 24,
+  "queries_today": 10,
+  "brand_queries_today": 6,
   "article_queries_today": 2,
-  "total_clicks_today": 22,
-  "total_dwell_sec_today": 857.78,
-  "articles_read_today": 36,
-  "last_run_iso": "2026-09-30T03:15:55.454361"
+  "total_clicks_today": 24,
+  "total_dwell_sec_today": 1083.97,
+  "articles_read_today": 43,
+  "daily_search_target": 86400,
+  "searches_today": 3,
+  "search_pace_per_sec": 1.0,
+  "search_target_keyword": "Zyphuel",
+  "emails_sent_today": 1,
+  "max_emails_today": 14,
+  "last_run_iso": "2026-09-30T21:40:25.207865",
+  "search_progress_pct": 0.0,
+  "total_searches_all_time": 3,
+  "engine_distribution": {
+    "Yahoo Search": 1,
+    "Startpage": 1,
+    "Baidu": 1
+  },
+  "browser_distribution": {
+    "Mozilla Firefox": 1,
+    "Samsung Internet": 1,
+    "Apple Safari": 1
+  },
+  "last_search_iso": "2026-09-30T21:26:14.508326"
 }

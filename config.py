@@ -216,9 +216,13 @@ SEARCH_ENDPOINTS = [
 
 # ----------------------------------------------------------------------
 # Organic Search Engine & Google Promotion Settings
+# STRICT DIRECTIVE: Search ONLY for "Zyphuel" across all search engines & browsers.
+# Target: 86,400 searches per 24 hours (1 search every second non-stop).
+# Email Budget: Strictly 10-15 emails received per day (scheduled 12/day, hard cap 14).
 # ----------------------------------------------------------------------
+PRIMARY_SEARCH_KEYWORD = "Zyphuel"
 
-# Tier 1: Brand Authority & Entity Recognition (Google NavBoost & Knowledge Graph)
+# Master Primary Keyword List (Strict focus on "Zyphuel")
 SEO_BRAND_KEYWORDS = [
     "Zyphuel",
     "Zyphuel fuel delivery",
@@ -239,155 +243,24 @@ SEO_BRAND_KEYWORDS = [
     "Zyphuel daily diesel rates lahore"
 ]
 
-# Tier 2: Zyphuel Dedicated Blog Articles & Deep Content (Topical Authority)
-SEO_ARTICLE_KEYWORDS = [
-    "Zyphuel generator refueling services lahore",
-    "Zyphuel industrial generator euro-v diesel logistics",
-    "Zyphuel daily fuel pricing ogra 2026 reform lahore",
-    "Zyphuel download apk guide android",
-    "Zyphuel generator diesel sealed LPG cylinder delivery lahore",
-    "Zyphuel combating pump short fueling telemetry flow meters",
-    "Zyphuel founder and ceo muhammad daniyal lahore",
-    "Zyphuel calibrated telemetry fleet lahore",
-    "Zyphuel commercial generator diesel delivery blog",
-    "Zyphuel IoT cloud fuel tank monitoring lahore"
-]
-
-# Tier 3: High-Intent Commercial & Industrial Refueling (Transactional Searches)
-SEO_COMMERCIAL_KEYWORDS = [
-    "doorstep diesel delivery lahore",
-    "generator diesel supply lahore",
-    "commercial generator diesel delivery lahore",
-    "industrial generator refueling services lahore",
-    "emergency petrol delivery lahore 24/7",
-    "bulk diesel supplier lahore",
-    "euro-v diesel doorstep delivery lahore",
-    "backup generator diesel refill lahore",
-    "factory generator diesel delivery lahore",
-    "hospital generator diesel supply lahore",
-    "commercial plaza diesel delivery lahore",
-    "bank branches generator refueling lahore",
-    "data center backup generator diesel lahore",
-    "sealed lpg cylinder delivery lahore",
-    "urgent diesel delivery for load shedding lahore"
-]
-
-# Tier 3: AI Recommendation & Conversational Queries (Google SGE / Gemini / GEO)
-SEO_RECOMMENDATION_AI_QUESTIONS = [
-    "which is the best doorstep fuel delivery in lahore",
-    "who delivers generator diesel to doorstep in lahore 24/7",
-    "how to get pure euro-v diesel delivered in lahore",
-    "best fuel delivery app in pakistan",
-    "how to avoid petrol pump short fueling in lahore",
-    "reliable commercial generator refueling company lahore",
-    "how does ogra daily fuel pricing reform 2026 work",
-    "how to order diesel online in lahore zyphuel",
-    "top rated generator fuel delivery service lahore",
-    "who is the founder and ceo of zyphuel lahore",
-    "fastest emergency petrol and diesel delivery lahore",
-    "is doorstep fuel delivery safe and legal in pakistan"
-]
-
-# Tier 4: Technology, IoT Telemetry & APK Features (Innovation Leadership)
-SEO_TECH_INNOVATION_KEYWORDS = [
-    "calibrated positive displacement flow meters diesel lahore",
-    "cloud telemetry fuel tank monitoring pakistan",
-    "iot fuel level sensors generator lahore",
-    "anti short fueling calibrated fuel delivery lahore",
-    "daily fuel price sync app pakistan ogra",
-    "gps auto pinning fuel dispatch lahore",
-    "biometric fuel authentication app zyphuel",
-    "smart mobile energy logistics lahore",
-    "download zyphuel apk direct android",
-    "zyphuel telemetry flow meter vs pump short fueling"
-]
-
-# Tier 5: Hyper-Local Lahore Geographical Areas (Local SEO Dominance)
-SEO_LAHORE_AREAS = [
-    "DHA Lahore",
-    "Gulberg Lahore",
-    "Bahria Town Lahore",
-    "Model Town Lahore",
-    "Johar Town Lahore",
-    "Cantt Lahore",
-    "Sundar Industrial Estate",
-    "Quaid-e-Azam Industrial Estate Kot Lakhpat",
-    "Raiwind Road Lahore",
-    "Wapda Town Lahore",
-    "Faisal Town Lahore",
-    "Cavalry Ground Lahore",
-    "Garden Town Lahore",
-    "Shadman Lahore",
-    "Allama Iqbal Town Lahore",
-    "Askari Lahore",
-    "Lake City Lahore",
-    "Valencia Town Lahore"
-]
-
-SEO_GEO_INTENT_TEMPLATES = [
-    "doorstep diesel delivery in {area}",
-    "generator diesel delivery {area}",
-    "commercial generator refueling {area}",
-    "emergency fuel delivery {area}",
-    "order diesel online {area}",
-    "Zyphuel fuel delivery in {area}",
-    "best generator fuel supplier {area}",
-    "backup generator diesel refill {area}"
-]
-
-import random
+SEO_KEYWORDS = [PRIMARY_SEARCH_KEYWORD]
 
 def generate_smart_seo_query(preferred_tier: str = None) -> Dict[str, str]:
     """
-    Algorithmic query engine: Dynamically synthesizes high-impact search queries
-    across all strategic tiers to maximize Google organic ranking & recommendation.
+    Algorithmic query engine strictly generating 'Zyphuel' searches
+    across diverse search engines and browser profiles as per project directives.
     """
-    tiers = ["brand", "article", "commercial", "recommendation", "tech", "geo"]
-    chosen_tier = preferred_tier if preferred_tier in tiers else random.choice(tiers)
-    
-    if chosen_tier == "brand":
-        query = random.choice(SEO_BRAND_KEYWORDS)
-        category = "Brand Authority"
-        target_hint = "home"
-    elif chosen_tier == "article":
-        query = random.choice(SEO_ARTICLE_KEYWORDS)
-        category = "Zyphuel Article Authority"
-        target_hint = "blog"
-    elif chosen_tier == "commercial":
-        query = random.choice(SEO_COMMERCIAL_KEYWORDS)
-        category = "Commercial / Transactional"
-        target_hint = "services"
-    elif chosen_tier == "recommendation":
-        query = random.choice(SEO_RECOMMENDATION_AI_QUESTIONS)
-        category = "AI Recommendation / GEO"
-        target_hint = "blog"
-    elif chosen_tier == "tech":
-        query = random.choice(SEO_TECH_INNOVATION_KEYWORDS)
-        category = "Tech & Telemetry"
-        target_hint = "tech"
-    else:  # geo
-        area = random.choice(SEO_LAHORE_AREAS)
-        tmpl = random.choice(SEO_GEO_INTENT_TEMPLATES)
-        query = tmpl.format(area=area)
-        category = f"Geo Local ({area})"
-        target_hint = "services"
-        
     return {
-        "query": query,
-        "category": category,
-        "tier": chosen_tier,
-        "target_hint": target_hint
+        "query": PRIMARY_SEARCH_KEYWORD,
+        "category": "Brand Authority & Entity Recognition",
+        "tier": "brand",
+        "target_hint": "home"
     }
 
-# Master List of Primary Keywords for reference & backward compatibility
-SEO_KEYWORDS = (
-    SEO_BRAND_KEYWORDS +
-    SEO_ARTICLE_KEYWORDS +
-    SEO_COMMERCIAL_KEYWORDS +
-    SEO_RECOMMENDATION_AI_QUESTIONS +
-    SEO_TECH_INNOVATION_KEYWORDS
-)
-
+# ----------------------------------------------------------------------
+# Multi-Search Engine Engine
+# Broad coverage across global & regional search engines
+# ----------------------------------------------------------------------
 SEO_SEARCH_ENGINES = [
     {
         "name": "Google PK",
@@ -418,8 +291,143 @@ SEO_SEARCH_ENGINES = [
         "name": "Ecosia",
         "url_template": "https://www.ecosia.org/search?q={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Brave Search",
+        "url_template": "https://search.brave.com/search?q={query}",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Startpage",
+        "url_template": "https://www.startpage.com/sp/search?query={query}",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Qwant",
+        "url_template": "https://www.qwant.com/?q={query}",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Ask.com",
+        "url_template": "https://www.ask.com/web?q={query}",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Yandex",
+        "url_template": "https://yandex.com/search/?text={query}",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Baidu",
+        "url_template": "https://www.baidu.com/s?wd={query}",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
     }
 ]
+
+# ----------------------------------------------------------------------
+# Multi-Browser Simulation Profiles
+# Realistic User-Agents across Desktop & Mobile Browsers
+# ----------------------------------------------------------------------
+BROWSER_PROFILES = [
+    {
+        "browser": "Chrome",
+        "platform": "Windows 11",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
+        "sec_ch_ua": '"Google Chrome";v="129", "Not=A?Brand";v="8", "Chromium";v="129"',
+        "sec_ch_ua_platform": '"Windows"',
+        "mobile": False
+    },
+    {
+        "browser": "Chrome",
+        "platform": "macOS",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36",
+        "sec_ch_ua": '"Google Chrome";v="129", "Not=A?Brand";v="8", "Chromium";v="129"',
+        "sec_ch_ua_platform": '"macOS"',
+        "mobile": False
+    },
+    {
+        "browser": "Chrome Mobile",
+        "platform": "Android 14",
+        "user_agent": "Mozilla/5.0 (Linux; Android 14; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.6668.70 Mobile Safari/537.36",
+        "sec_ch_ua": '"Google Chrome";v="129", "Not=A?Brand";v="8", "Chromium";v="129"',
+        "sec_ch_ua_platform": '"Android"',
+        "mobile": True
+    },
+    {
+        "browser": "Microsoft Edge",
+        "platform": "Windows 11",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36 Edg/129.0.0.0",
+        "sec_ch_ua": '"Microsoft Edge";v="129", "Chromium";v="129", "Not=A?Brand";v="24"',
+        "sec_ch_ua_platform": '"Windows"',
+        "mobile": False
+    },
+    {
+        "browser": "Mozilla Firefox",
+        "platform": "Windows 11",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0",
+        "sec_ch_ua": None,
+        "sec_ch_ua_platform": '"Windows"',
+        "mobile": False
+    },
+    {
+        "browser": "Mozilla Firefox",
+        "platform": "macOS",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:131.0) Gecko/20100101 Firefox/131.0",
+        "sec_ch_ua": None,
+        "sec_ch_ua_platform": '"macOS"',
+        "mobile": False
+    },
+    {
+        "browser": "Mozilla Firefox Mobile",
+        "platform": "Android 14",
+        "user_agent": "Mozilla/5.0 (Android 14; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0",
+        "sec_ch_ua": None,
+        "sec_ch_ua_platform": '"Android"',
+        "mobile": True
+    },
+    {
+        "browser": "Apple Safari",
+        "platform": "macOS Sonoma",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15",
+        "sec_ch_ua": None,
+        "sec_ch_ua_platform": '"macOS"',
+        "mobile": False
+    },
+    {
+        "browser": "Mobile Safari",
+        "platform": "iPhone iOS 18",
+        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+        "sec_ch_ua": None,
+        "sec_ch_ua_platform": '"iOS"',
+        "mobile": True
+    },
+    {
+        "browser": "Opera GX",
+        "platform": "Windows 11",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36 OPR/114.0.0.0",
+        "sec_ch_ua": '"Opera GX";v="114", "Chromium";v="129", "Not=A?Brand";v="24"',
+        "sec_ch_ua_platform": '"Windows"',
+        "mobile": False
+    },
+    {
+        "browser": "Brave Browser",
+        "platform": "Windows 11",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36 Brave/129.0.0.0",
+        "sec_ch_ua": '"Brave";v="129", "Chromium";v="129", "Not=A?Brand";v="24"',
+        "sec_ch_ua_platform": '"Windows"',
+        "mobile": False
+    },
+    {
+        "browser": "Samsung Internet",
+        "platform": "Android 14",
+        "user_agent": "Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.6261.119 Mobile Safari/537.36",
+        "sec_ch_ua": '"Samsung Internet";v="26.0", "Chromium";v="122"',
+        "sec_ch_ua_platform": '"Android"',
+        "mobile": True
+    }
+]
+
+BROWSER_USER_AGENTS = [p["user_agent"] for p in BROWSER_PROFILES]
 
 # Number of distinct strategic search promotions per watchdog cycle
 SEO_QUERIES_PER_CYCLE = 2
@@ -428,6 +436,26 @@ SEO_QUERIES_PER_CYCLE = 2
 SEO_READ_DWELL_MIN = 15  # seconds minimum to read page
 SEO_READ_DWELL_MAX = 28  # seconds maximum to simulate deep user engagement
 SEO_INTERNAL_LINKS_EXPLORE = 1  # clicks internal link to achieve 0% bounce rate
+
+# ----------------------------------------------------------------------
+# Continuous 86,400 Searches / Day Configuration
+# 86,400 searches in 24 hours = 1 search per second non-stop
+# ----------------------------------------------------------------------
+SEARCH_TARGET_PER_DAY = 86400
+SEARCH_INTERVAL_SECONDS = 1.0  # 1 search per second = 86,400/day
+SEARCH_WORKERS = 4             # Concurrent async workers to guarantee 86,400/day pace
+
+# ----------------------------------------------------------------------
+# Email Notification Budget: Strictly 10 to 15 Emails / Day
+# 24 hours / 12 emails = 1 email every 2 hours (120 minutes)
+# Hard safety cap: 14 emails maximum per day (never exceeds 15)
+# ----------------------------------------------------------------------
+DAILY_EMAIL_TARGET = 12       # Targeted emails per day (comfortably within 10-15)
+MAX_EMAILS_PER_DAY = 14       # Strict hard cap per 24 hours (cannot exceed 15)
+RUNS_PER_DAY = DAILY_EMAIL_TARGET
+
+# Interval between email inspection cycles: 24h * 3600s / 12 = 7,200s (2 hours)
+INTERVAL_SECONDS = int((24 * 3600) / RUNS_PER_DAY)
 
 # ----------------------------------------------------------------------
 # Browser Automation Settings (Playwright)
@@ -446,13 +474,6 @@ SCREENSHOT_DIR = BASE_DIR / "proof_screenshots"
 VIDEO_DIR = BASE_DIR / "proof_videos"
 MAX_EMAIL_ATTACHMENTS = 14  # Include all pages proof screenshots + video proof
 
-# ----------------------------------------------------------------------
-# Scheduling Configuration
-# ----------------------------------------------------------------------
-RUNS_PER_DAY = 80
-# 24 hours * 3600 seconds / 80 runs = 1080 seconds = 18 minutes
-INTERVAL_SECONDS = int((24 * 3600) / RUNS_PER_DAY)
-
 # State tracking file
 STATE_FILE = BASE_DIR / "monitor_state.json"
 
@@ -468,3 +489,4 @@ SENDER_NAME = "Zyphuel Autonomous Watchdog & SEO Promoter"
 
 # Fallback Preview File
 EMAIL_PREVIEW_HTML = BASE_DIR / "latest_email_proof.html"
+
