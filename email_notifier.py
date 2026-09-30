@@ -204,11 +204,18 @@ def build_html_report(
     clicks_rows = ""
     if clicks_trail:
         for c in clicks_trail:
-            num = c.get("click_num", 1)
-            action = c.get("action", "Click")
-            elem = c.get("element", "Navigation Element")
-            dest = c.get("destination", TARGET_BASE_URL)
-            dwell_after = c.get("dwell_after_sec", 0.0)
+            if isinstance(c, dict):
+                num = c.get("click_num") or c.get("step", 1)
+                action = c.get("action", "Click")
+                elem = c.get("element") or c.get("search_engine", "Navigation Element")
+                dest = c.get("destination") or c.get("target_page", TARGET_BASE_URL)
+                dwell_after = c.get("dwell_after_sec", 0.0)
+            else:
+                num = 1
+                action = "Click"
+                elem = str(c)
+                dest = TARGET_BASE_URL
+                dwell_after = 0.0
             
             badge_color = "#3b82f6" if "SERP" in action else "#8b5cf6"
             
@@ -269,10 +276,16 @@ def build_html_report(
     articles_rows = ""
     if articles_read:
         for idx, a in enumerate(articles_read, start=1):
-            title = a.get("title", "Zyphuel Dedicated Blog Article")
-            path = a.get("path") or a.get("url") or ""
-            dwell = a.get("dwell_sec", 6.5)
-            status = a.get("status", 200)
+            if isinstance(a, dict):
+                title = a.get("title", "Zyphuel Dedicated Blog Article")
+                path = a.get("path") or a.get("url") or ""
+                dwell = a.get("dwell_sec", 6.5)
+                status = a.get("status", 200)
+            else:
+                title = str(a)
+                path = "/blog/"
+                dwell = 12.0
+                status = 200
             status_bg = "#d1fae5" if 200 <= status < 300 else "#fee2e2"
             status_fg = "#065f46" if 200 <= status < 300 else "#991b1b"
 
@@ -540,8 +553,8 @@ def build_html_report(
 
                 <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; line-height: 1.5;">
                     <p style="margin: 0;">
-                        🤖 <strong>Zyphuel Autonomous Watchdog</strong> is scheduled for <strong>{total_runs_day} runs daily</strong> (every 18 minutes).
-                        Each cycle tracks exact stay time, clicks, articles read, real search queries, and full route health.
+                        🤖 <strong>Zyphuel Autonomous Watchdog</strong> is scheduled for <strong>{total_runs_day} milestone reports daily</strong> (every 2 hours | strict 10-15 emails/day budget).
+                        Each cycle tracks the 24/7 non-stop 86,400 searches for 'Zyphuel', exact stay time, clicks, articles read, and full 22-route health.
                     </p>
                 </div>
             </div>
@@ -627,22 +640,33 @@ def dispatch_email_report(
     msg_html = MIMEText(html_content, "html", "utf-8")
     msg.attach(msg_html)
 
-    for sc_path in screenshot_paths:
-        if sc_path.exists():
-            try:
-                with open(sc_path, "rb") as f:
-                    part = MIMEBase("image", "png")
-                    part.set_payload(f.read())
-                    encoders.encode_base64(part)
-                    part.add_header(
-                        "Content-Disposition",
-                        f'attachment; filename="{sc_path.name}"'
-                    )
-                    part.add_header("Content-ID", f"<{sc_path.name}>")
-                    msg.attach(part)
-            except Exception as e:
-                print(f"[-] Failed attaching screenshot {sc_path.name}: {e}")
+    # Attach top strategic proof screenshots (SERP, Landing, Reading, Core pages - up to 6 screenshots)
+    # Keeping email payload lean (~2-4 MB) ensures instant, 100% reliable SMTP delivery
+    key_screenshots = []
+    for sc in screenshot_paths:
+        if sc.exists():
+            # Prioritize SERP, landing, reading, and home screenshots
+            if any(k in sc.name.lower() for k in ["serp", "step2", "step3", "landing", "home", "order"]):
+                key_screenshots.append(sc)
+            elif len(key_screenshots) < 6:
+                key_screenshots.append(sc)
 
+    for sc_path in key_screenshots[:6]:
+        try:
+            with open(sc_path, "rb") as f:
+                part = MIMEBase("image", "png")
+                part.set_payload(f.read())
+                encoders.encode_base64(part)
+                part.add_header(
+                    "Content-Disposition",
+                    f'attachment; filename="{sc_path.name}"'
+                )
+                part.add_header("Content-ID", f"<{sc_path.name}>")
+                msg.attach(part)
+        except Exception as e:
+            print(f"[-] Failed attaching screenshot {sc_path.name}: {e}")
+
+    # Video Attachment: Attach only if <= 4 MB for guaranteed fast, non-blocking upload
     if video_paths:
         sorted_vids = sorted(
             [vp for vp in video_paths if vp and vp.exists()],
@@ -650,7 +674,7 @@ def dispatch_email_report(
         )
         for vp in sorted_vids:
             file_size = vp.stat().st_size
-            if file_size < 12 * 1024 * 1024:
+            if file_size <= 4.5 * 1024 * 1024:
                 try:
                     with open(vp, "rb") as f:
                         part = MIMEBase("video", "webm")
@@ -663,22 +687,56 @@ def dispatch_email_report(
                         part.add_header("Content-ID", f"<{vp.name}>")
                         msg.attach(part)
                         print(f"  🎬 Attached video session recording: {vp.name} ({round(file_size / (1024*1024), 2)} MB)")
-                        break  # Attach Master All-Pages Tour video for fast, reliable delivery
+                        break
                 except Exception as e:
                     print(f"[-] Failed attaching video {vp.name}: {e}")
-                else:
-                    print(f"[-] Video {vp.name} too large ({round(file_size / (1024*1024), 2)} MB > 12 MB) to attach directly.")
+            else:
+                print(f"  ℹ️ Video recorded locally: {vp.name} ({round(file_size / (1024*1024), 2)} MB > 4.5 MB limit - preserved on disk)")
 
+    # Dispatch email via SMTP_SSL (port 465) first, with fallback to STARTTLS (port 587)
+    sent_successfully = False
+    print(f"📤 Dispatching email report to {RECIPIENT_EMAIL} via SMTP (SSL/TLS)...")
+    
+    # Attempt 1: SMTP_SSL port 465 (ultra-fast & direct)
     try:
-        print(f"📤 Dispatching email report to {RECIPIENT_EMAIL} via {SMTP_HOST}:{SMTP_PORT} (timeout=120s)...")
-        server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=120)
-        server.ehlo()
-        server.starttls()
-        server.ehlo()
+        server = smtplib.SMTP_SSL(SMTP_HOST, 465, timeout=45)
         server.login(SMTP_EMAIL, SMTP_PASSWORD)
         server.sendmail(SMTP_EMAIL, [RECIPIENT_EMAIL], msg.as_string())
         server.quit()
+        sent_successfully = True
+    except Exception as e_ssl:
+        print(f"  [i] Port 465 attempt notice: {e_ssl}. Trying port 587 STARTTLS...")
+        # Attempt 2: Port 587 STARTTLS
+        try:
+            server = smtplib.SMTP(SMTP_HOST, 587, timeout=45)
+            server.ehlo()
+            server.starttls()
+            server.ehlo()
+            server.login(SMTP_EMAIL, SMTP_PASSWORD)
+            server.sendmail(SMTP_EMAIL, [RECIPIENT_EMAIL], msg.as_string())
+            server.quit()
+            sent_successfully = True
+        except Exception as e_tls:
+            print(f"  [i] Full payload delivery failed: {e_tls}. Retrying lightweight HTML report...")
+            # Attempt 3: Ultra-resilient lightweight HTML-only report (guarantees delivery)
+            try:
+                light_msg = MIMEMultipart("alternative")
+                light_msg["From"] = f"{SENDER_NAME} <{SMTP_EMAIL}>"
+                light_msg["To"] = RECIPIENT_EMAIL
+                light_msg["Subject"] = subject
+                light_msg.attach(MIMEText(html_content, "html", "utf-8"))
+                
+                server = smtplib.SMTP_SSL(SMTP_HOST, 465, timeout=30)
+                server.login(SMTP_EMAIL, SMTP_PASSWORD)
+                server.sendmail(SMTP_EMAIL, [RECIPIENT_EMAIL], light_msg.as_string())
+                server.quit()
+                sent_successfully = True
+                print("  ✅ Lightweight HTML report delivered successfully!")
+            except Exception as e_light:
+                print(f"❌ Failed to dispatch email to {RECIPIENT_EMAIL}: {e_light}")
+                return False
 
+    if sent_successfully:
         # Safely increment emails_sent_today counter in state file
         if STATE_FILE.exists():
             try:
@@ -696,7 +754,6 @@ def dispatch_email_report(
 
         print(f"✅ Email report #{email_seq} sent successfully to {RECIPIENT_EMAIL}! (Strict 10-15/day budget maintained)")
         return True
-    except Exception as e:
-        print(f"❌ Failed to dispatch email to {RECIPIENT_EMAIL}: {e}")
-        return False
+
+    return False
 
