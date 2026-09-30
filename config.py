@@ -438,24 +438,28 @@ SEO_READ_DWELL_MAX = 28  # seconds maximum to simulate deep user engagement
 SEO_INTERNAL_LINKS_EXPLORE = 1  # clicks internal link to achieve 0% bounce rate
 
 # ----------------------------------------------------------------------
-# Continuous 86,400 Searches / Day Configuration
+# Continuous 86,400 Searches / Day & 7,200 Search Milestone Trigger
 # 86,400 searches in 24 hours = 1 search per second non-stop
+# Email Trigger: Exactly every 7,200 searches = 12 emails per day (86,400 / 7,200 = 12)
 # ----------------------------------------------------------------------
 SEARCH_TARGET_PER_DAY = 86400
-SEARCH_INTERVAL_SECONDS = 1.0  # 1 search per second = 86,400/day
-SEARCH_WORKERS = 4             # Concurrent async workers to guarantee 86,400/day pace
+SEARCH_INTERVAL_SECONDS = 1.0       # 1 search per second = 86,400/day
+SEARCH_WORKERS = 4                  # Concurrent async workers to guarantee 86,400/day pace
+SEARCHES_PER_EMAIL_MILESTONE = 7200 # Detailed email report sent every 7,200 searches
+MILESTONES_PER_DAY = SEARCH_TARGET_PER_DAY // SEARCHES_PER_EMAIL_MILESTONE  # Exactly 12 per day
 
 # ----------------------------------------------------------------------
-# Email Notification Budget: Strictly 10 to 15 Emails / Day
-# 24 hours / 12 emails = 1 email every 2 hours (120 minutes)
+# Email Notification Budget: Exactly 12 Emails / Day (Strictly within 10-15)
+# 86,400 searches / 7,200 per email = 12 emails per day
+# Time between emails: 7,200s (exactly 2 hours)
 # Hard safety cap: 14 emails maximum per day (never exceeds 15)
 # ----------------------------------------------------------------------
-DAILY_EMAIL_TARGET = 12       # Targeted emails per day (comfortably within 10-15)
-MAX_EMAILS_PER_DAY = 14       # Strict hard cap per 24 hours (cannot exceed 15)
+DAILY_EMAIL_TARGET = MILESTONES_PER_DAY  # Exactly 12 emails per day
+MAX_EMAILS_PER_DAY = 14                  # Strict hard safety cap (never exceeds 15)
 RUNS_PER_DAY = DAILY_EMAIL_TARGET
 
-# Interval between email inspection cycles: 24h * 3600s / 12 = 7,200s (2 hours)
-INTERVAL_SECONDS = int((24 * 3600) / RUNS_PER_DAY)
+# Interval between email inspection cycles: 7,200 seconds = 2 hours
+INTERVAL_SECONDS = 7200
 
 # ----------------------------------------------------------------------
 # Browser Automation Settings (Playwright)

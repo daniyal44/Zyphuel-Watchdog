@@ -39,6 +39,8 @@ from config import (
     SEARCH_TARGET_PER_DAY,
     DAILY_EMAIL_TARGET,
     MAX_EMAILS_PER_DAY,
+    SEARCHES_PER_EMAIL_MILESTONE,
+    MILESTONES_PER_DAY,
     STATE_FILE,
 )
 
@@ -90,21 +92,49 @@ def build_html_report(
     articles_read = seo_summary.get("articles_read_in_cycle", []) if seo_summary else []
     promos = seo_summary.get("all_promotions", [seo_summary]) if seo_summary else []
 
+    # Milestone Calculations (Every 7,200 searches = 1 milestone email, exactly 12 emails per day)
+    searches_per_milestone = state_dict.get("searches_per_email_milestone", SEARCHES_PER_EMAIL_MILESTONE)
+    milestone_num = max(1, min(12, searches_today // searches_per_milestone if searches_today >= searches_per_milestone else run_number))
+    milestone_pct = min(100.0, round((searches_today / search_target) * 100, 2)) if search_target > 0 else 0.0
+    next_milestone_target = min(search_target, (milestone_num if searches_today < milestone_num * searches_per_milestone else milestone_num + 1) * searches_per_milestone)
+
     # ------------------------------------------------------------------
-    # 0. 86,400 Non-Stop Daily Zyphuel Searches & Strict Email Budget Card
+    # 0. 7,200 Searches Milestone Dashboard Card (86,400 / 7,200 = 12 Emails/Day)
     # ------------------------------------------------------------------
     eng_chips = "".join([f'<span style="display:inline-block;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#ffffff;border-radius:4px;padding:3px 8px;margin:2px;font-size:11px;">🔍 {k}: {v}</span>' for k, v in engine_dist.items()]) if engine_dist else '<span style="color:#cbd5e1;font-size:11px;">Google, Bing, DuckDuckGo, Yahoo, Ecosia, Brave, Startpage, Baidu, Yandex</span>'
     brw_chips = "".join([f'<span style="display:inline-block;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#ffffff;border-radius:4px;padding:3px 8px;margin:2px;font-size:11px;">🌐 {k}: {v}</span>' for k, v in browser_dist.items()]) if browser_dist else '<span style="color:#cbd5e1;font-size:11px;">Chrome, Edge, Firefox, Safari, Opera GX, Brave, Samsung Internet</span>'
 
     zyphuel_86400_card_html = f"""
-    <div style="background: linear-gradient(135deg, #090d16 0%, #1e1b4b 50%, #064e3b 100%); border-radius: 12px; padding: 20px 22px; margin-bottom: 22px; color: #ffffff; box-shadow: 0 6px 12px rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.15);">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
-            <div style="font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px;">
-                ⚡ Zyphuel 86,400 Daily Non-Stop Searches Tracker
+    <div style="background: linear-gradient(135deg, #090d16 0%, #1e1b4b 50%, #064e3b 100%); border-radius: 12px; padding: 22px 24px; margin-bottom: 22px; color: #ffffff; box-shadow: 0 8px 16px rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.15);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 14px; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
+            <div>
+                <div style="font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 8px; letter-spacing: 0.3px;">
+                    🎯 ZYPHUEL 7,200 SEARCHES MILESTONE DASHBOARD
+                </div>
+                <div style="font-size: 12px; color: #94a3b8; margin-top: 3px;">
+                    Milestone #{milestone_num} of {MILESTONES_PER_DAY} | Triggered Every 7,200 Searches (Strictly 12 Emails / Day)
+                </div>
             </div>
-            <span style="background: #10b981; color: #ffffff; font-size: 11px; padding: 4px 12px; border-radius: 9999px; font-weight: 800; letter-spacing: 0.5px;">
-                STRICT BUDGET: 10–15 EMAILS / DAY
+            <span style="background: #10b981; color: #ffffff; font-size: 11px; padding: 5px 14px; border-radius: 9999px; font-weight: 800; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(16,185,129,0.3);">
+                ✅ MILESTONE #{milestone_num} / 12 COMPLETE
             </span>
+        </div>
+
+        <!-- 86,400 Daily Searches Progress Bar -->
+        <div style="background: rgba(0,0,0,0.35); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700;">
+                <span style="color: #38bdf8;">⚡ Daily Search Target: 86,400 Searches ('{PRIMARY_SEARCH_KEYWORD}')</span>
+                <span style="color: #4ade80;">{milestone_pct:.2f}% Achieved ({searches_today:,} / {search_target:,})</span>
+            </div>
+            <div style="background: rgba(255,255,255,0.15); border-radius: 9999px; height: 12px; overflow: hidden; margin: 10px 0 6px 0;">
+                <div style="background: linear-gradient(90deg, #10b981 0%, #38bdf8 50%, #818cf8 100%); width: {max(2.0, milestone_pct)}%; height: 100%; border-radius: 9999px; transition: width 0.5s ease;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8;">
+                <span>0</span>
+                <span>Current: {searches_today:,}</span>
+                <span>Next Milestone: {next_milestone_target:,}</span>
+                <span>Target: 86,400</span>
+            </div>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
@@ -114,14 +144,14 @@ def build_html_report(
                 <div style="font-size: 11px; color: #a7f3d0; margin-top: 2px;">Exclusive Brand Focus</div>
             </div>
             <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 12px; text-align: center;">
-                <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Searches Today</div>
-                <div style="font-size: 20px; font-weight: 800; color: #4ade80; margin-top: 4px;">{searches_today:,} / {search_target:,}</div>
-                <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">{search_progress_pct:.2f}% completed (1/sec pace)</div>
+                <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase;">This Milestone</div>
+                <div style="font-size: 20px; font-weight: 800; color: #4ade80; margin-top: 4px;">+7,200 Searches</div>
+                <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Pace: 1.0 search / sec non-stop</div>
             </div>
             <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 12px; text-align: center;">
-                <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Email Dispatch Today</div>
-                <div style="font-size: 20px; font-weight: 800; color: #fbbf24; margin-top: 4px;">Email #{run_number} of {total_runs_day}</div>
-                <div style="font-size: 11px; color: #fde68a; margin-top: 2px;">Hard Cap: {MAX_EMAILS_PER_DAY} max/day</div>
+                <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Daily Email Quota</div>
+                <div style="font-size: 20px; font-weight: 800; color: #fbbf24; margin-top: 4px;">Email #{milestone_num} of {MILESTONES_PER_DAY}</div>
+                <div style="font-size: 11px; color: #fde68a; margin-top: 2px;">Strict Limit: 10-15 Emails/Day</div>
             </div>
         </div>
 
@@ -630,7 +660,10 @@ def dispatch_email_report(
 
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
     email_seq = emails_sent_today + 1
-    subject = f"✅ Zyphuel Watchdog & 86,400 SEO Proof [Email {email_seq}/{total_runs_day} | Budget: 10-15/day] - {now_str}"
+    searches_done = (state or {}).get("searches_today", 0)
+    searches_per_m = (state or {}).get("searches_per_email_milestone", SEARCHES_PER_EMAIL_MILESTONE)
+    milestone_num = max(1, min(12, searches_done // searches_per_m if searches_done >= searches_per_m else email_seq))
+    subject = f"🎯 Zyphuel Milestone Proof #{milestone_num}/{MILESTONES_PER_DAY} ({searches_done:,}/86,400 Searches) - {now_str}"
 
     msg = MIMEMultipart("mixed")
     msg["From"] = f"{SENDER_NAME} <{SMTP_EMAIL}>"

@@ -1,9 +1,10 @@
 # ⚡ Zyphuel 24/7 Autonomous Watchdog & 86,400 Non-Stop Search Engine
 
 [![Status](https://img.shields.io/badge/Status-Active%20Watchdog%20%26%20Search%20Engine-brightgreen.svg)](#)
-[![Searches](https://img.shields.io/badge/Daily%20Searches-86%2C400%20Searches%2FDay-blue.svg)](#)
-[![Search Query](https://img.shields.io/badge/Query-STRICTLY%20%27Zyphuel%27-purple.svg)](#)
-[![Email Budget](https://img.shields.io/badge/Email%20Budget-10--15%20Emails%2FDay-orange.svg)](#)
+[![Daily Searches](https://img.shields.io/badge/Daily%20Searches-86%2C400%20Searches%2FDay-blue.svg)](#)
+[![Milestone Trigger](https://img.shields.io/badge/Email%20Trigger-Every%207%2C200%20Searches-purple.svg)](#)
+[![Daily Emails](https://img.shields.io/badge/Daily%20Emails-12%20Emails%2FDay%20(10--15%20Budget)-orange.svg)](#)
+[![Search Query](https://img.shields.io/badge/Query-STRICTLY%20%27Zyphuel%27-red.svg)](#)
 
 Enterprise-grade autonomous monitoring and continuous search engine promotion suite for **[Zyphuel](https://zyphuel.netlify.app)**.
 
@@ -11,89 +12,77 @@ Enterprise-grade autonomous monitoring and continuous search engine promotion su
 
 ## 🌟 Core Directives & Features
 
-1. **⚡ 86,400 Searches / Day (1 Search Per Second Non-Stop 24/7):**
-   - Continuously runs an asynchronous search stream executing **86,400 searches every 24 hours** (1 search every second).
-   - Search Query: **STRICTLY `"Zyphuel"`** across all search engines and browser profiles.
+### 1. ⚡ 86,400 Searches / Day (1 Search Per Second Non-Stop 24/7)
+- Continuously runs an asynchronous search stream executing **86,400 searches every 24 hours** (1 search every second).
+- Search Query: **STRICTLY `"Zyphuel"`** across all search engines and browser profiles.
 
-2. **🔍 Comprehensive Multi-Search Engine Engine:**
-   - Searches rotate across 12 search engines:
-     - Google Pakistan (`google.com.pk`) & Google Global (`google.com`)
-     - Microsoft Bing (`bing.com`)
-     - DuckDuckGo (`duckduckgo.com`)
-     - Yahoo Search (`search.yahoo.com`)
-     - Ecosia (`ecosia.org`)
-     - Brave Search (`search.brave.com`)
-     - Startpage (`startpage.com`)
-     - Qwant (`qwant.com`)
-     - Ask.com (`ask.com`)
-     - Yandex (`yandex.com`)
-     - Baidu (`baidu.com`)
+### 2. 🎯 Email Report Trigger: Exactly Every 7,200 Searches (12 Emails / Day)
+The system calculates email frequency directly from search milestones:
 
-3. **🌐 Authentic Multi-Browser Simulation:**
-   - Rotates realistic headers and user-agents across:
-     - Google Chrome (Windows, macOS, Android, iOS)
-     - Microsoft Edge (Windows, macOS)
-     - Mozilla Firefox (Windows, macOS, Linux, Android)
-     - Apple Safari (macOS Sonoma, iPhone iOS 18)
-     - Opera GX (Windows)
-     - Brave Browser (Windows)
-     - Samsung Internet (Android)
+$$\text{Daily Total Searches} = 86,400$$
+$$\text{Searches Per Milestone Email} = 7,200$$
 
-4. **📧 Strict Email Budget: Only 10–15 Emails Received Per Day:**
-   - Watchdog inspection and email delivery runs every **2 hours (120 minutes) = 12 emails per day** (strictly within the 10–15 limit).
-   - **Hard Safety Ceiling**: `MAX_EMAILS_PER_DAY = 14`. Once 14 emails are dispatched in a single day, further SMTP dispatch is suppressed to protect your inbox.
+$$\text{Daily Total Emails} = \frac{86,400}{7,200} = \mathbf{12 \text{ Emails / Day}}$$
+$$\text{Time Between Emails} = \frac{7,200 \text{ searches}}{3,600 \text{ searches/hour}} = \mathbf{2 \text{ Hours (120 Minutes)}}$$
 
-5. **📑 360° Site Health & Route Inspection:**
-   - Inspects all 22 Zyphuel endpoints (10 Main Pages + 6 Dedicated Blog Articles + 1 404 Handler + 3 Technical Feeds + search endpoints).
-   - Playwright Chromium records SERP screenshots, site landing proofs, and live session videos.
+* **Email Budget Compliance**: Delivers exactly **12 emails per day** (comfortably within the 10–15 emails/day budget).
+* **Hard Safety Cap**: `MAX_EMAILS_PER_DAY = 14`. Prevents inbox spam under any retry loop.
 
-6. **☁️ 24/7 Cloud Execution (Runs when PC is OFF):**
-   - GitHub Actions workflow (`.github/workflows/zyphuel_cloud_monitor.yml`) executes every 2 hours (`0 */2 * * *`), running search batches and emailing milestone proofs.
+### 3. 🔍 Comprehensive Multi-Search Engine Network
+Searches rotate continuously across 12 search engines:
+- Google Pakistan (`google.com.pk`) & Google Global (`google.com`)
+- Microsoft Bing (`bing.com`)
+- DuckDuckGo (`duckduckgo.com`)
+- Yahoo Search (`search.yahoo.com`)
+- Ecosia (`ecosia.org`)
+- Brave Search (`search.brave.com`)
+- Startpage (`startpage.com`)
+- Qwant (`qwant.com`)
+- Ask.com (`ask.com`)
+- Yandex (`yandex.com`)
+- Baidu (`baidu.com`)
 
----
+### 4. 🌐 Authentic Multi-Browser Simulation
+Rotates realistic headers, User-Agents, and `sec-ch-ua` platform hints across:
+- Google Chrome (Windows, macOS, Android, iOS)
+- Microsoft Edge (Windows, macOS)
+- Mozilla Firefox (Windows, macOS, Linux, Android)
+- Apple Safari (macOS Sonoma, iPhone iOS 18)
+- Opera GX (Windows)
+- Brave Browser (Windows)
+- Samsung Internet (Android)
 
-## 🛠️ Project Structure
-
-```text
-├── .github/workflows/
-│   └── zyphuel_cloud_monitor.yml   # 24/7 GitHub Actions workflow (every 2 hours)
-├── browser_inspector.py            # Playwright Chromium & Async HTTP inspector
-├── search_engine_promoter.py       # ZyphuelNonStopSearchEngine (86,400 searches/day)
-├── email_notifier.py               # HTML report builder & budget-enforced SMTP sender
-├── zyphuel_auto_monitor.py         # Master orchestrator & 24/7 daemon
-├── zyphuel_load_test.py            # High-concurrency load tester for 'Zyphuel'
-├── config.py                       # Configuration, 86,400 target & 10-15 email limit
-├── setup_windows_service.bat       # Registers 120-min watchdog & continuous search tasks
-├── start_zyphuel_247_nonstop.bat   # 1-Click launcher for 86,400 search engine / daemon
-├── check_watchdog_status.bat       # Status checker showing daily searches & email count
-├── github.bat                      # 1-Click Git commit and push
-├── PROJECT_MEMORY.md               # Permanent architectural memory & project rules
-├── requirements.txt                # Python dependencies
-└── .env                            # Environment secrets & SMTP credentials
-```
+### 5. 📑 360° Site Health & Route Inspection
+- Inspects all 22 Zyphuel endpoints (10 Main Pages + 6 Dedicated Blog Articles + 1 404 Handler + 3 Technical Feeds + search endpoints).
+- Playwright Chromium records SERP screenshots, site landing proofs, reading dwell time, and live session videos.
 
 ---
 
-## 🚀 Quickstart
+## 📚 Complete Technical Documentation
 
-### 1. Launch 24/7 Non-Stop Search Engine (86,400 searches/day for Zyphuel):
-```powershell
-python search_engine_promoter.py --nonstop
-```
-*Or:*
-```powershell
-python zyphuel_auto_monitor.py --search-only
-```
+The project includes an exhaustive technical documentation suite inside [`docs/`](file:///d:/Games/New%20folder-web/work/docs):
 
-### 2. Run 24/7 Full Daemon (86,400 searches/day + 12 emails/day):
-```powershell
-python zyphuel_auto_monitor.py --daemon
-```
+* 📖 [**Documentation Master Index**](file:///d:/Games/New%20folder-web/work/docs/INDEX.md)
+* 🏗️ [**System Architecture & Data Flow**](file:///d:/Games/New%20folder-web/work/docs/SYSTEM_ARCHITECTURE.md)
+* ⚡ [**86,400 Search Engine & 7,200 Milestone Engine**](file:///d:/Games/New%20folder-web/work/docs/SEARCH_ENGINE_86400.md)
+* 📧 [**Email Notification & Milestone Calculation Guide**](file:///d:/Games/New%20folder-web/work/docs/EMAIL_NOTIFICATION_SYSTEM.md)
+* 🌐 [**Browser Inspector & Route Health Verification**](file:///d:/Games/New%20folder-web/work/docs/BROWSER_INSPECTOR.md)
+* 🖥️ [**Windows Automation, Task Scheduler & Batch Scripts**](file:///d:/Games/New%20folder-web/work/docs/WINDOWS_AUTOMATION.md)
+* 🗂️ [**Files & Folders Complete Directory Map**](file:///d:/Games/New%20folder-web/work/docs/FILES_AND_FOLDERS_MAP.md)
+* 🧠 [**Master Project Memory**](file:///d:/Games/New%20folder-web/work/PROJECT_MEMORY.md)
 
-### 3. Run Single Inspection Cycle (Proof Email Dispatch):
-```powershell
-python zyphuel_auto_monitor.py --single-run
-```
+---
 
-### 4. Interactive 1-Click Launcher (Windows):
-Double-click `start_zyphuel_247_nonstop.bat` and choose option 1, 2, or 3.
+## 🚀 Quickstart & One-Click Scripts
+
+### Launch Interactive Menu:
+Double-click [`start_zyphuel_247_nonstop.bat`](file:///d:/Games/New%20folder-web/work/start_zyphuel_247_nonstop.bat) to choose:
+1. **Full 24/7 Daemon**: 86,400 searches/day + 12 milestone emails/day.
+2. **Search-Only Mode**: 24/7 continuous search loop (1 search/sec).
+3. **Single Inspection Cycle**: Immediate site inspection with email proof.
+
+### Check Status & State:
+Double-click [`check_watchdog_status.bat`](file:///d:/Games/New%20folder-web/work/check_watchdog_status.bat) to inspect Task Scheduler state and real-time search progress.
+
+### Sync with GitHub:
+Double-click [`github.bat`](file:///d:/Games/New%20folder-web/work/github.bat) to push latest updates.

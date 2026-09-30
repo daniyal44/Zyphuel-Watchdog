@@ -38,6 +38,8 @@ from config import (
     SEARCH_TARGET_PER_DAY,
     DAILY_EMAIL_TARGET,
     MAX_EMAILS_PER_DAY,
+    SEARCHES_PER_EMAIL_MILESTONE,
+    MILESTONES_PER_DAY,
 )
 from browser_inspector import run_full_site_inspection
 from email_notifier import dispatch_email_report
@@ -68,6 +70,9 @@ def load_or_update_state(
         "total_dwell_sec_today": 0.0,
         "articles_read_today": 0,
         "daily_search_target": SEARCH_TARGET_PER_DAY,
+        "searches_per_email_milestone": SEARCHES_PER_EMAIL_MILESTONE,
+        "total_milestones_per_day": MILESTONES_PER_DAY,
+        "milestones_completed_today": 0,
         "searches_today": 0,
         "search_pace_per_sec": 1.0,
         "search_target_keyword": PRIMARY_SEARCH_KEYWORD,
@@ -100,6 +105,9 @@ def load_or_update_state(
     state["total_dwell_sec_today"] = round(state["total_dwell_sec_today"] + dwell_sec, 2)
     state["articles_read_today"] += articles_read_count
     state["daily_search_target"] = SEARCH_TARGET_PER_DAY
+    state["searches_per_email_milestone"] = SEARCHES_PER_EMAIL_MILESTONE
+    state["total_milestones_per_day"] = MILESTONES_PER_DAY
+    state["milestones_completed_today"] = state.get("searches_today", 0) // SEARCHES_PER_EMAIL_MILESTONE
     state["search_target_keyword"] = PRIMARY_SEARCH_KEYWORD
     state["max_emails_today"] = MAX_EMAILS_PER_DAY
     state["last_run_iso"] = datetime.now().isoformat()
@@ -150,9 +158,12 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
             articles_read_count=articles_read_cnt
         )
 
+        searches_now = final_state.get("searches_today", 0)
+        milestone_num = max(1, min(MILESTONES_PER_DAY, searches_now // SEARCHES_PER_EMAIL_MILESTONE if searches_now >= SEARCHES_PER_EMAIL_MILESTONE else run_number))
+
         email_sent = dispatch_email_report(
-            run_number=run_number,
-            total_runs_day=RUNS_PER_DAY,
+            run_number=milestone_num,
+            total_runs_day=MILESTONES_PER_DAY,
             results=results,
             seo_summary=seo_summary,
             total_duration=duration,
