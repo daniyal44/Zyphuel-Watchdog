@@ -190,21 +190,10 @@ ALL_SITE_PAGES = deduplicate_routes(MAIN_PAGES + BLOG_GUIDES + SPECIAL_PAGES)
 PAGE_ROUTES = deduplicate_routes(MAIN_PAGES + BLOG_GUIDES + SPECIAL_PAGES + TECHNICAL_FEEDS)
 
 # ----------------------------------------------------------------------
-# Internal Site Search Simulation
+# Internal Site Search Simulation (Strictly "Zyphuel" - Never Website Links)
 # ----------------------------------------------------------------------
 SEARCH_KEYWORDS = [
-    "diesel delivery lahore",
-    "generator refueling services",
-    "iot telemetry tank monitoring",
-    "zyphuel apk download",
-    "lpg cylinder supply",
-    "calibrated fuel fleet lahore",
-    "commercial generator fuel supply",
-    "emergency diesel delivery",
-    "online fuel booking portal",
-    "euro v diesel lahore doorstep",
-    "load shedding generator refueling",
-    "smart fuel delivery app"
+    "Zyphuel"
 ]
 
 SEARCH_ENDPOINTS = [
@@ -222,25 +211,9 @@ SEARCH_ENDPOINTS = [
 # ----------------------------------------------------------------------
 PRIMARY_SEARCH_KEYWORD = "Zyphuel"
 
-# Master Primary Keyword List (Strict focus on "Zyphuel")
+# Master Primary Keyword List (Strict focus on "Zyphuel" - NEVER website link or URL)
 SEO_BRAND_KEYWORDS = [
-    "Zyphuel",
-    "Zyphuel fuel delivery",
-    "Zyphuel Lahore",
-    "Zyphuel Pakistan",
-    "Zyphuel doorstep fuel delivery",
-    "Zyphuel generator diesel",
-    "Zyphuel online fuel booking",
-    "Zyphuel order portal",
-    "Zyphuel apk download guide",
-    "Zyphuel app android",
-    "Zyphuel Muhammad Daniyal",
-    "Zyphuel CEO Muhammad Daniyal Lahore",
-    "Zyphuel calibrated telemetry fleet",
-    "Zyphuel IoT fuel telemetry",
-    "Zyphuel blog fuel delivery",
-    "Zyphuel 24/7 helpline emergency fuel",
-    "Zyphuel daily diesel rates lahore"
+    "Zyphuel"
 ]
 
 SEO_KEYWORDS = [PRIMARY_SEARCH_KEYWORD]
@@ -249,6 +222,7 @@ def generate_smart_seo_query(preferred_tier: str = None) -> Dict[str, str]:
     """
     Algorithmic query engine strictly generating 'Zyphuel' searches
     across diverse search engines and browser profiles as per project directives.
+    STRICT DIRECTIVE: Never search website links or URLs, ONLY 'Zyphuel'.
     """
     return {
         "query": PRIMARY_SEARCH_KEYWORD,
@@ -259,66 +233,90 @@ def generate_smart_seo_query(preferred_tier: str = None) -> Dict[str, str]:
 
 # ----------------------------------------------------------------------
 # Multi-Search Engine Engine
-# Broad coverage across global & regional search engines
+# Broad coverage across global & regional search engines with Human Homepage Entry
 # ----------------------------------------------------------------------
 SEO_SEARCH_ENGINES = [
     {
         "name": "Google PK",
+        "home_url": "https://www.google.com.pk",
+        "search_input_selector": "textarea[name='q'], input[name='q']",
         "url_template": "https://www.google.com.pk/search?q={query}&gl=pk&hl=en",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Google Global",
+        "home_url": "https://www.google.com",
+        "search_input_selector": "textarea[name='q'], input[name='q']",
         "url_template": "https://www.google.com/search?q={query}&gl=pk",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Bing",
+        "home_url": "https://www.bing.com",
+        "search_input_selector": "input[name='q'], textarea[name='q']",
         "url_template": "https://www.bing.com/search?q={query}&cc=pk",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "DuckDuckGo",
+        "home_url": "https://duckduckgo.com",
+        "search_input_selector": "input[name='q']",
         "url_template": "https://html.duckduckgo.com/html/?q={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Yahoo Search",
+        "home_url": "https://search.yahoo.com",
+        "search_input_selector": "input[name='p']",
         "url_template": "https://search.yahoo.com/search?p={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Ecosia",
+        "home_url": "https://www.ecosia.org",
+        "search_input_selector": "input[name='q']",
         "url_template": "https://www.ecosia.org/search?q={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Brave Search",
+        "home_url": "https://search.brave.com",
+        "search_input_selector": "input[name='q']",
         "url_template": "https://search.brave.com/search?q={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Startpage",
+        "home_url": "https://www.startpage.com",
+        "search_input_selector": "input[name='query'], input[name='q']",
         "url_template": "https://www.startpage.com/sp/search?query={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Qwant",
+        "home_url": "https://www.qwant.com",
+        "search_input_selector": "input[name='q']",
         "url_template": "https://www.qwant.com/?q={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Ask.com",
+        "home_url": "https://www.ask.com",
+        "search_input_selector": "input[name='q']",
         "url_template": "https://www.ask.com/web?q={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Yandex",
+        "home_url": "https://yandex.com",
+        "search_input_selector": "input[name='text']",
         "url_template": "https://yandex.com/search/?text={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "Baidu",
+        "home_url": "https://www.baidu.com",
+        "search_input_selector": "input[name='wd']",
         "url_template": "https://www.baidu.com/s?wd={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     }

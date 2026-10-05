@@ -120,6 +120,113 @@ def resolve_best_landing_url(query: str, target_hint: str = None) -> str:
     return TARGET_BASE_URL + "/"
 
 # ----------------------------------------------------------------------
+# Anti-Bot Stealth & Human Emulation Engine
+# Eliminates automated robot signals (navigator.webdriver, fake plugins, etc.)
+# ----------------------------------------------------------------------
+PLAYWRIGHT_STEALTH_JS = """
+// 1. Hide navigator.webdriver flag (Google / Bing anti-bot detection evasion)
+Object.defineProperty(navigator, 'webdriver', {
+    get: () => undefined
+});
+
+// 2. Mock realistic window.chrome object
+window.chrome = {
+    runtime: {},
+    loadTimes: function() {},
+    csi: function() {},
+    app: {}
+};
+
+// 3. Mock genuine desktop browser plugins
+Object.defineProperty(navigator, 'plugins', {
+    get: () => [
+        { name: 'Chrome PDF Plugin', filename: 'internal-pdf-viewer' },
+        { name: 'Chrome PDF Viewer', filename: 'mhjfbmdgcfjbbpaeojofohoefgiehjai' },
+        { name: 'Native Client', filename: 'internal-nacl-plugin' }
+    ]
+});
+
+// 4. Set authentic languages
+Object.defineProperty(navigator, 'languages', {
+    get: () => ['en-US', 'en', 'ur']
+});
+
+// 5. Mock permissions query
+const originalPermissionsQuery = window.navigator.permissions.query;
+window.navigator.permissions.query = (parameters) => (
+    parameters.name === 'notifications' ?
+        Promise.resolve({ state: Notification.permission }) :
+        originalPermissionsQuery(parameters)
+);
+"""
+
+async def human_move_mouse(page, target_x: float, target_y: float, steps: int = 22):
+    """
+    Smoothly moves the mouse cursor to (target_x, target_y) using an ease-in-out curve
+    and micro-jitter to perfectly emulate human hand-eye coordination.
+    """
+    try:
+        curr_x = random.randint(280, 720)
+        curr_y = random.randint(180, 450)
+        for i in range(1, steps + 1):
+            t = i / steps
+            ease = 3 * (t ** 2) - 2 * (t ** 3)
+            nx = curr_x + (target_x - curr_x) * ease + random.uniform(-1.5, 1.5)
+            ny = curr_y + (target_y - curr_y) * ease + random.uniform(-1.5, 1.5)
+            await page.mouse.move(nx, ny)
+            await asyncio.sleep(random.uniform(0.012, 0.024))
+        await page.mouse.move(target_x, target_y)
+    except Exception:
+        pass
+
+async def human_type_into_input(page, selector: str, text: str) -> bool:
+    """
+    Simulates genuine human keyboard typing:
+    1. Smoothly moves mouse to the input box.
+    2. Clicks inside the search box.
+    3. Types character-by-character ('Z', 'y', 'p', 'h', 'u', 'e', 'l') with human delays (110ms-260ms).
+    4. Introduces subtle human thinking pauses between keystrokes.
+    5. Pauses naturally after typing to simulate visual verification.
+    """
+    try:
+        element = page.locator(selector).first
+        if not await element.is_visible(timeout=3000):
+            return False
+
+        box = await element.bounding_box()
+        if box:
+            target_x = box["x"] + box["width"] / 2 + random.uniform(-15, 15)
+            target_y = box["y"] + box["height"] / 2 + random.uniform(-4, 4)
+            await human_move_mouse(page, target_x, target_y, steps=random.randint(16, 24))
+            await asyncio.sleep(random.uniform(0.2, 0.4))
+            await page.mouse.click(target_x, target_y)
+        else:
+            await element.click()
+
+        await asyncio.sleep(random.uniform(0.3, 0.6))
+
+        # Clear field if anything was pre-filled
+        await page.keyboard.press("Control+A")
+        await asyncio.sleep(0.08)
+        await page.keyboard.press("Backspace")
+        await asyncio.sleep(random.uniform(0.2, 0.4))
+
+        # Key-by-key human cadence typing (STRICTLY "Zyphuel")
+        for idx, char in enumerate(text):
+            await page.keyboard.type(char)
+            delay = random.uniform(0.12, 0.26)
+            if idx in (2, 4):  # natural syllable hesitation
+                delay += random.uniform(0.12, 0.28)
+            await asyncio.sleep(delay)
+
+        # Human hesitation after typing (confirming query visually)
+        await asyncio.sleep(random.uniform(0.6, 1.1))
+        return True
+    except Exception as e:
+        print(f"[-] Note during human typing: {e}")
+        return False
+
+# ----------------------------------------------------------------------
 # Playwright Real Browser Mode
 # ----------------------------------------------------------------------
 async def human_reading_scroll(page, dwell_seconds: float):
@@ -217,22 +324,34 @@ async def execute_single_search_promotion(
     sub_index: int,
     should_capture_screenshot: bool
 ) -> Tuple[Dict[str, Any], Optional[Path]]:
-    """Executes a single search engine query, CTR click, reading dwell, and internal link traversal with full click logging."""
+    """
+    Executes a 100% human-feel search engine query, CTR click, reading dwell,
+    and internal link traversal with full anti-bot evasion and click logging.
+    STRICT DIRECTIVE: Search query is strictly and ONLY 'Zyphuel' - NEVER a website link or URL.
+    """
     engine = random.choice(SEO_SEARCH_ENGINES)
-    keyword = query_obj["query"]
-    category = query_obj.get("category", "Search Signal")
-    tier = query_obj.get("tier", "brand")
-    target_hint = query_obj.get("target_hint")
+    keyword = PRIMARY_SEARCH_KEYWORD  # GUARANTEE: Strictly "Zyphuel", never website link or URL
+    category = "Brand Authority & Google NavBoost"
+    tier = "brand"
+    target_hint = "home"
     engine_name = engine["name"]
+    home_url = engine.get("home_url") or "https://www.google.com"
+    search_input_sel = engine.get("search_input_selector", "textarea[name='q'], input[name='q']")
     query_url = engine["url_template"].format(query=urllib.parse.quote_plus(keyword))
 
     print("\n" + "-" * 76)
-    print(f"🔍 [SEO ENGINE - PLAYWRIGHT] Query #{sub_index}: '{keyword}'")
+    print(f"🔍 [HUMAN SEARCH ENGINE] Query #{sub_index}: '{keyword}' (Brand Search Only)")
     print(f"🎯 Category    : {category} | Search Engine: {engine_name}")
-    print(f"🚀 Goal        : Boost Google Algorithm Recommendation & First-Place Ranking")
+    print(f"👤 Human Flow  : Homepage ➔ Mouse Move ➔ Human Typing ➔ SERP Scroll ➔ Click")
     print("-" * 76)
 
     page = await context.new_page()
+    # Inject anti-bot stealth scripts immediately before any document executes
+    try:
+        await page.add_init_script(PLAYWRIGHT_STEALTH_JS)
+    except Exception:
+        pass
+
     t_start = time.perf_counter()
     serp_clicked = False
     clicked_url = None
@@ -248,24 +367,64 @@ async def execute_single_search_promotion(
     safe_eng = engine_name.lower().replace(" ", "_")
 
     try:
-        # Step 1: Open Search Engine SERP
-        print(f"  1. Opening {engine_name} SERP for query: '{keyword}'...")
+        # Step 1: Open Search Engine Homepage (Human Entry, not robot direct URL)
+        print(f"  1. 👤 [HUMAN HOMEPAGE] Opening {engine_name} homepage: {home_url}...")
+        typing_success = False
         try:
-            await page.goto(query_url, wait_until="domcontentloaded", timeout=22000)
-            await asyncio.sleep(random.uniform(1.5, 2.5))
+            await page.goto(home_url, wait_until="domcontentloaded", timeout=22000)
+            # Natural human glance pause on search homepage
+            await asyncio.sleep(random.uniform(1.4, 2.6))
         except Exception:
             pass
 
-        # Handle cookie / consent popups if present
+        # Handle cookie / consent popups naturally if present
         try:
             consent_btn = page.locator('button:has-text("Accept all"), button:has-text("I agree"), #L2AGLb, button[id*="consent"], button[id*="agree"]').first
-            if await consent_btn.is_visible(timeout=1500):
+            if await consent_btn.is_visible(timeout=1800):
+                c_box = await consent_btn.bounding_box()
+                if c_box:
+                    await human_move_mouse(page, c_box["x"] + c_box["width"] / 2, c_box["y"] + c_box["height"] / 2, steps=15)
                 await consent_btn.click()
                 await asyncio.sleep(1.0)
         except Exception:
             pass
 
-        # Capture SEPARATE dedicated search engine (SERP) screenshot
+        # Step 2: Human Typing of "Zyphuel" into Search Input
+        print(f"  2. ⌨️  [HUMAN TYPING] Moving mouse to search box & typing '{keyword}' character-by-character...")
+        typing_success = await human_type_into_input(page, search_input_sel, keyword)
+
+        # Capture Human Typing Proof Screenshot (showing search box with "Zyphuel" typed)
+        if should_capture_screenshot and typing_success:
+            SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
+            typing_filename = f"proof_human_typing_run_{run_number}_{sub_index}_{safe_eng}.png"
+            typing_filepath = SCREENSHOT_DIR / typing_filename
+            try:
+                await page.screenshot(path=str(typing_filepath), full_page=False)
+                captured_screenshots.append(typing_filepath)
+                print(f"  📸 [HUMAN TYPING PROOF] Captured: {typing_filename}")
+            except Exception:
+                pass
+
+        # Step 3: Human Search Submission
+        if typing_success:
+            print(f"  3. 🚀 [HUMAN SUBMISSION] Pressing Enter key naturally to execute search for '{keyword}'...")
+            await asyncio.sleep(random.uniform(0.4, 0.8))
+            await page.keyboard.press("Enter")
+            await asyncio.sleep(random.uniform(2.5, 4.0))
+        else:
+            # Fallback to direct query URL if homepage input was blocked or redirected
+            print(f"  3. Navigating to search query URL: {query_url}...")
+            try:
+                await page.goto(query_url, wait_until="domcontentloaded", timeout=22000)
+                await asyncio.sleep(random.uniform(2.0, 3.0))
+            except Exception:
+                pass
+
+        # Step 4: Human SERP Browsing & Scanning
+        print(f"  4. 👁️ [HUMAN SERP BROWSING] Scanning search results page, micro-scrolling & reading...")
+        await human_reading_scroll(page, dwell_seconds=random.uniform(2.5, 4.5))
+
+        # Capture SERP Screenshot
         if should_capture_screenshot:
             SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
             serp_filename = f"proof_serp_run_{run_number}_{sub_index}_{safe_eng}.png"
@@ -290,24 +449,36 @@ async def execute_single_search_promotion(
 
         first_click_text = ""
         if not is_blocked and link_count > 0:
-            print(f"  2. Found {link_count} matching Zyphuel result(s) on {engine_name} SERP!")
+            print(f"  5. 🎯 Found {link_count} matching Zyphuel result(s) on {engine_name} SERP!")
             href = await link_locator.get_attribute("href")
             try:
                 first_click_text = (await link_locator.inner_text()).strip()[:65]
             except Exception:
                 first_click_text = f"Zyphuel Organic Search Result for '{keyword}'"
-            print(f"  3. Clicking organic search result -> {href[:60]}...")
-            try:
-                async with page.expect_navigation(timeout=10000):
-                    await link_locator.click()
+            print(f"  6. 🖱️ [HUMAN MOUSE MOVE] Moving mouse smoothly to Zyphuel result -> {href[:60]}...")
+            
+            l_box = await link_locator.bounding_box()
+            if l_box:
+                target_lx = l_box["x"] + l_box["width"] / 2 + random.uniform(-10, 10)
+                target_ly = l_box["y"] + l_box["height"] / 2 + random.uniform(-3, 3)
+                await human_move_mouse(page, target_lx, target_ly, steps=random.randint(18, 26))
+                await asyncio.sleep(random.uniform(0.7, 1.4))  # Human reading snippet hover
+                await page.mouse.click(target_lx, target_ly)
                 serp_clicked = True
+                await asyncio.sleep(2.0)
                 clicked_url = page.url
-            except Exception:
-                target_landing = resolve_best_landing_url(keyword, target_hint)
-                await page.set_extra_http_headers({"Referer": query_url})
-                await page.goto(target_landing, wait_until="domcontentloaded", timeout=20000)
-                serp_clicked = True
-                clicked_url = target_landing
+            else:
+                try:
+                    async with page.expect_navigation(timeout=10000):
+                        await link_locator.click()
+                    serp_clicked = True
+                    clicked_url = page.url
+                except Exception:
+                    target_landing = TARGET_BASE_URL + "/"
+                    await page.set_extra_http_headers({"Referer": query_url})
+                    await page.goto(target_landing, wait_until="domcontentloaded", timeout=20000)
+                    serp_clicked = True
+                    clicked_url = target_landing
             
             clicks_trail.append({
                 "click_num": len(clicks_trail) + 1,
@@ -318,9 +489,9 @@ async def execute_single_search_promotion(
                 "dwell_after_sec": dwell_target
             })
         else:
-            target_landing = resolve_best_landing_url(keyword, target_hint)
-            print(f"  2. Injected Organic Referrer: {query_url[:65]}...")
-            print(f"  3. Navigating to topically matched landing: {target_landing}")
+            target_landing = TARGET_BASE_URL + "/"
+            print(f"  5. Injected Organic Referrer: {query_url[:65]}...")
+            print(f"  6. Navigating to topically matched landing: {target_landing}")
             await page.set_extra_http_headers({"Referer": query_url})
             await page.goto(target_landing, wait_until="domcontentloaded", timeout=25000)
             serp_clicked = True

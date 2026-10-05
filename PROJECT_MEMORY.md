@@ -10,9 +10,19 @@
 > [!IMPORTANT]
 > **These rules must ALWAYS be strictly respected and preserved in all future changes and agent sessions:**
 
-1. **Target Search Query**:
+1. **Target Search Query (Strict Brand Focus - No Website Links)**:
    - **STRICTLY search for `"Zyphuel"`** across all search engines and browsers.
-   - Do NOT use generic long-tail sentences or off-brand phrases as primary queries. The sole target entity to promote and boost on every search engine is the brand name **`Zyphuel`** and its official website [https://zyphuel.netlify.app](https://zyphuel.netlify.app).
+   - **NEVER search website links or URLs** (e.g. do NOT search `zyphuel.netlify.app` or `https://...` in the search bar).
+   - The sole keyword typed and searched on every search engine is strictly the brand name **`Zyphuel`**.
+   - **100% Human Search & Human Feel (No Robots)**:
+     - Anti-bot stealth scripts (`PLAYWRIGHT_STEALTH_JS`) to eliminate `navigator.webdriver` robot flags.
+     - Enters via search engine homepage (Google, Bing, DDG, etc.) rather than direct bot URL teleportation.
+     - Smooth human mouse movements with bezier easing curves and natural micro-jitter.
+     - Keystroke-by-keystroke human cadence typing (110ms–260ms per letter) typing `'Z'`, `'y'`, `'p'`, `'h'`, `'u'`, `'e'`, `'l'`.
+     - Visual proof of typed search box (`proof_human_typing_...png`).
+     - Natural human pause and Enter keypress / button click.
+     - SERP results scanning, micro-scrolling, hovering over the Zyphuel organic result, and clicking.
+     - Human reading dwell (15–28s) with stepped micro-scrolling and internal page tour (0% bounce rate).
 
 2. **Search Frequency & Daily Target**:
    - **86,400 searches per 24 hours (1 search every second non-stop 24/7)**.

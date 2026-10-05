@@ -42,6 +42,7 @@ from search_engine_promoter import (
     execute_search_engine_promotion,
     execute_search_engine_promotion_http,
     BROWSER_USER_AGENTS,
+    PLAYWRIGHT_STEALTH_JS,
 )
 
 PLAYWRIGHT_AVAILABLE = False
@@ -194,6 +195,10 @@ async def run_playwright_suite(
             record_video_dir=str(VIDEO_DIR),
             record_video_size={"width": 1280, "height": 720}
         )
+        try:
+            await video_context.add_init_script(PLAYWRIGHT_STEALTH_JS)
+        except Exception:
+            pass
 
         try:
             seo_summary, seo_screenshots, seo_videos = await execute_search_engine_promotion(
@@ -224,6 +229,10 @@ async def run_playwright_suite(
             viewport={"width": VIEWPORT_WIDTH, "height": VIEWPORT_HEIGHT},
             user_agent=random.choice(BROWSER_USER_AGENTS)
         )
+        try:
+            await context.add_init_script(PLAYWRIGHT_STEALTH_JS)
+        except Exception:
+            pass
 
         targets = []
         for p_route in PAGE_ROUTES:
@@ -353,7 +362,7 @@ async def run_aiohttp_suite(
             headers = {
                 "User-Agent": random.choice(BROWSER_USER_AGENTS),
                 "Accept-Encoding": "gzip, deflate",
-                "Referer": "https://www.google.com/search?q=Zyphuel+fuel+delivery"
+                "Referer": "https://www.google.com/search?q=Zyphuel"
             }
 
             t0 = time.perf_counter()

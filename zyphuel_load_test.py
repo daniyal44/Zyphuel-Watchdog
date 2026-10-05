@@ -75,25 +75,9 @@ except ImportError:
         "/feed.xml"
     ]
 
-# Realistic Search Terms for Zyphuel (Strict Directive: Search ONLY for Zyphuel)
+# Realistic Search Terms for Zyphuel (Strict Directive: Search ONLY for Zyphuel - Never Website Links)
 SEARCH_TERMS = [
-    "Zyphuel",
-    "Zyphuel fuel delivery",
-    "Zyphuel Lahore",
-    "Zyphuel Pakistan",
-    "Zyphuel doorstep fuel delivery",
-    "Zyphuel generator diesel",
-    "Zyphuel online fuel booking",
-    "Zyphuel order portal",
-    "Zyphuel apk download",
-    "Zyphuel app android",
-    "Zyphuel Muhammad Daniyal",
-    "Zyphuel CEO Muhammad Daniyal Lahore",
-    "Zyphuel calibrated telemetry fleet",
-    "Zyphuel IoT fuel telemetry",
-    "Zyphuel blog fuel delivery",
-    "Zyphuel 24/7 helpline emergency fuel",
-    "Zyphuel daily diesel rates lahore"
+    "Zyphuel"
 ]
 
 SEARCH_ENDPOINTS = [
