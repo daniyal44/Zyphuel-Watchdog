@@ -12,37 +12,38 @@
   "searches_per_email_milestone": 3600,
   "total_milestones_per_day": 24,
   "milestones_completed_today": 0,
-  "searches_today": 19,
+  "searches_today": 23,
   "search_pace_per_sec": 1.0,
   "search_target_keyword": "Zyphuel",
   "emails_sent_today": 1,
   "max_emails_today": 28,
   "last_run_iso": "2026-10-13T00:15:57.917289",
-  "total_searches_all_time": 2052,
+  "total_searches_all_time": 2056,
   "last_milestone_searches": 0,
-  "search_progress_pct": 0.02,
+  "search_progress_pct": 0.03,
   "engine_distribution": {
     "DuckDuckGo": 1,
     "Google Global": 6,
     "Bing": 1,
-    "Startpage": 2,
+    "Startpage": 4,
     "Ask.com": 3,
-    "Google PK": 1,
+    "Google PK": 2,
     "Yandex": 1,
     "Baidu": 1,
     "Ecosia": 2,
-    "Qwant": 1
+    "Qwant": 1,
+    "Brave Search": 1
   },
   "browser_distribution": {
     "Opera GX": 3,
     "Chrome": 4,
-    "Samsung Internet": 2,
-    "Chrome Mobile": 1,
+    "Samsung Internet": 3,
+    "Chrome Mobile": 2,
     "Mozilla Firefox Mobile": 1,
     "Brave Browser": 3,
-    "Mozilla Firefox": 3,
+    "Mozilla Firefox": 4,
     "Mobile Safari": 1,
-    "Microsoft Edge": 1
+    "Microsoft Edge": 2
   },
-  "last_search_iso": "2026-10-13T00:34:35.875738"
+  "last_search_iso": "2026-10-13T00:34:53.886745"
 }
