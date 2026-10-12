@@ -15,6 +15,7 @@ import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.mime.base import MIMEBase
+from email.mime.image import MIMEImage
 from email import encoders
 from pathlib import Path
 from datetime import datetime
@@ -182,7 +183,7 @@ def build_html_report(
     <div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; color: #ffffff; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 10px; margin-bottom: 14px;">
             <div style="font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;">
-                🎬 Real-Time "Zyphuel" Brand Search Video Proof (.webm Attached)
+                🎬 Real-Time "Zyphuel" Brand Search Video Proof (.mp4 Attached)
             </div>
             <span style="background: #10b981; color: #ffffff; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
                 Live Video Proof Attached
@@ -202,7 +203,7 @@ def build_html_report(
         </p>
         <div style="margin-top: 8px;">{v_chips}</div>
         <div style="font-size: 11px; color: #a5b4fc; margin-top: 8px;">
-            💡 <strong>Download Full Recording:</strong> The complete full-resolution .webm video file is attached to this email below for offline playback in Chrome, Edge, VLC, or any video player.
+            💡 <strong>Instant Playback:</strong> The full-resolution <strong>.mp4</strong> video file is attached below for instant native playback in Gmail, Android, iPhone, Chrome, Edge, or VLC.
         </div>
     </div>
     """
@@ -444,14 +445,14 @@ def build_html_report(
                 🚀 Search Engine Promotion & Keyword Frequency ({len(promos)} Queries This Run)
             </div>
             <span style="background: rgba(56,189,248,0.2); color: #38bdf8; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
-                Today's Searches: {queries_today} / 160
+                Today's Searches: {searches_today:,} / {search_target:,}
             </span>
         </div>
 
         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 11px;">
-            <span style="background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px;">🏷️ Brand ('Zyphuel') Searches: <strong>{brand_queries_today}</strong></span>
-            <span style="background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px;">📰 Dedicated Article Searches: <strong>{article_queries_today}</strong></span>
-            <span style="background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px;">💼 Commercial & Geo Searches: <strong>{other_queries_today}</strong></span>
+            <span style="background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px;">🏷️ Exclusive Query: <strong>'{PRIMARY_SEARCH_KEYWORD}'</strong></span>
+            <span style="background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px;">⚡ Daily Target: <strong>86,400 Searches / Day</strong></span>
+            <span style="background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px;">🎯 Milestone Interval: <strong>3,600 Searches (24 Emails / Day)</strong></span>
         </div>
 
         {items_html}
@@ -566,7 +567,7 @@ def build_html_report(
                 {seo_card_html}
 
                 <h3 style="margin: 20px 0 14px 0; font-size: 15px; color: #1e293b; font-weight: 700;">
-                    📋 All 22 Inspected Routes & Interactions Summary:
+                    🎯 Zyphuel Brand Search & Homepage Verification Summary:
                 </h3>
                 
                 <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
@@ -588,8 +589,8 @@ def build_html_report(
 
                 <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; line-height: 1.5;">
                     <p style="margin: 0;">
-                        🤖 <strong>Zyphuel Autonomous Watchdog</strong> is scheduled for <strong>{total_runs_day} milestone reports daily</strong> (every 2 hours | strict 10-15 emails/day budget).
-                        Each cycle tracks the 24/7 non-stop 86,400 searches for 'Zyphuel', exact stay time, clicks, articles read, and full 22-route health.
+                        🤖 <strong>Zyphuel Autonomous Watchdog</strong> is scheduled for <strong>{total_runs_day} milestone reports daily</strong> (1 email every 1 hour / 60 minutes).
+                        Each cycle tracks the 24/7 non-stop 86,400 searches for 'Zyphuel', authentic stay time, organic clicks, and live homepage health.
                     </p>
                 </div>
             </div>
@@ -670,13 +671,15 @@ def dispatch_email_report(
     milestone_num = max(1, min(24, searches_done // searches_per_m if searches_done >= searches_per_m else email_seq))
     subject = f"🎯 Zyphuel Milestone Proof #{milestone_num}/{MILESTONES_PER_DAY} ({searches_done:,}/86,400 Searches) - {now_str}"
 
-    msg = MIMEMultipart("mixed")
-    msg["From"] = f"{SENDER_NAME} <{SMTP_EMAIL}>"
-    msg["To"] = RECIPIENT_EMAIL
-    msg["Subject"] = subject
+    msg_root = MIMEMultipart("mixed")
+    msg_root["From"] = f"{SENDER_NAME} <{SMTP_EMAIL}>"
+    msg_root["To"] = RECIPIENT_EMAIL
+    msg_root["Subject"] = subject
 
+    # Encapsulate HTML body and inline CID images inside multipart/related
+    msg_related = MIMEMultipart("related")
     msg_html = MIMEText(html_content, "html", "utf-8")
-    msg.attach(msg_html)
+    msg_related.attach(msg_html)
 
     # 1. Embed Animated GIF Video Preview directly in email body (Visible on all devices)
     gif_path = None
@@ -692,17 +695,15 @@ def dispatch_email_report(
     if gif_path and gif_path.exists():
         try:
             with open(gif_path, "rb") as f_gif:
-                part_gif = MIMEBase("image", "gif")
-                part_gif.set_payload(f_gif.read())
-                encoders.encode_base64(part_gif)
-                part_gif.add_header("Content-Disposition", 'inline; filename="proof_video_preview.gif"')
+                part_gif = MIMEImage(f_gif.read(), _subtype="gif")
                 part_gif.add_header("Content-ID", "<proof_video_preview>")
-                msg.attach(part_gif)
+                part_gif.add_header("Content-Disposition", "inline", filename="proof_video_preview.gif")
+                msg_related.attach(part_gif)
                 print(f"  🎬 Embedded live animated video proof preview: {gif_path.name}")
         except Exception as e_gif:
             print(f"[-] Note attaching GIF preview: {e_gif}")
 
-    # 2. Attach top proof screenshots (SERP, Landing, Reading - up to 6 screenshots)
+    # 2. Attach inline screenshots to msg_related so <img src="cid:..."> renders in email body
     key_screenshots = []
     for sc in screenshot_paths:
         if sc.exists():
@@ -714,41 +715,45 @@ def dispatch_email_report(
     for sc_path in key_screenshots[:6]:
         try:
             with open(sc_path, "rb") as f:
-                part = MIMEBase("image", "png")
-                part.set_payload(f.read())
-                encoders.encode_base64(part)
-                part.add_header(
-                    "Content-Disposition",
-                    f'attachment; filename="{sc_path.name}"'
-                )
+                part = MIMEImage(f.read(), _subtype="png")
                 part.add_header("Content-ID", f"<{sc_path.name}>")
-                msg.attach(part)
+                part.add_header("Content-Disposition", "inline", filename=sc_path.name)
+                msg_related.attach(part)
         except Exception as e:
             print(f"[-] Failed attaching screenshot {sc_path.name}: {e}")
 
-    # 3. Video Attachment: Raised threshold to 18 MB (eliminating 4.5 MB rejection bug)
+    # Attach related part to root mixed container
+    msg_root.attach(msg_related)
+
+    # 3. Video Attachment: Priority to playable MP4, fallback to WebM
     if video_paths:
         valid_vids = [vp for vp in video_paths if vp and vp.exists()]
         for vp in valid_vids:
-            file_size = vp.stat().st_size
+            target_v = vp
+            mp4_candidate = vp.with_suffix(".mp4")
+            if mp4_candidate.exists():
+                target_v = mp4_candidate
+
+            file_size = target_v.stat().st_size
             if file_size <= 18 * 1024 * 1024:
                 try:
-                    with open(vp, "rb") as f:
-                        part = MIMEBase("video", "webm")
+                    subtype = "mp4" if target_v.suffix.lower() == ".mp4" else "webm"
+                    with open(target_v, "rb") as f:
+                        part = MIMEBase("video", subtype)
                         part.set_payload(f.read())
                         encoders.encode_base64(part)
                         part.add_header(
                             "Content-Disposition",
-                            f'attachment; filename="{vp.name}"'
+                            f'attachment; filename="{target_v.name}"'
                         )
-                        part.add_header("Content-ID", f"<{vp.name}>")
-                        msg.attach(part)
-                        print(f"  🎬 Attached full video recording: {vp.name} ({round(file_size / (1024*1024), 2)} MB)")
+                        part.add_header("Content-ID", f"<{target_v.name}>")
+                        msg_root.attach(part)
+                        print(f"  🎬 Attached playable video recording: {target_v.name} ({round(file_size / (1024*1024), 2)} MB)")
                         break
                 except Exception as e:
-                    print(f"[-] Failed attaching video {vp.name}: {e}")
+                    print(f"[-] Failed attaching video {target_v.name}: {e}")
             else:
-                print(f"  ℹ️ Video recorded locally: {vp.name} ({round(file_size / (1024*1024), 2)} MB > 18 MB limit)")
+                print(f"  ℹ️ Video recorded locally: {target_v.name} ({round(file_size / (1024*1024), 2)} MB > 18 MB limit)")
 
     # Dispatch email via SMTP_SSL (port 465) first, with fallback to STARTTLS (port 587)
     sent_successfully = False
@@ -758,7 +763,7 @@ def dispatch_email_report(
     try:
         server = smtplib.SMTP_SSL(SMTP_HOST, 465, timeout=45)
         server.login(SMTP_EMAIL, SMTP_PASSWORD)
-        server.sendmail(SMTP_EMAIL, [RECIPIENT_EMAIL], msg.as_string())
+        server.sendmail(SMTP_EMAIL, [RECIPIENT_EMAIL], msg_root.as_string())
         server.quit()
         sent_successfully = True
     except Exception as e_ssl:
@@ -770,7 +775,7 @@ def dispatch_email_report(
             server.starttls()
             server.ehlo()
             server.login(SMTP_EMAIL, SMTP_PASSWORD)
-            server.sendmail(SMTP_EMAIL, [RECIPIENT_EMAIL], msg.as_string())
+            server.sendmail(SMTP_EMAIL, [RECIPIENT_EMAIL], msg_root.as_string())
             server.quit()
             sent_successfully = True
         except Exception as e_tls:

@@ -10,6 +10,8 @@
 """
 
 import sys
+import os
+import subprocess
 import time
 import random
 import shutil
@@ -466,8 +468,8 @@ async def execute_single_search_promotion(
                         except Exception:
                             pass
                     shutil.move(str(raw_v_path), str(dest_v_path))
-                    video_path = dest_v_path
                     print(f"  🎬 [VIDEO RECORDED] {clean_v_name} ({round(dest_v_path.stat().st_size / (1024*1024), 2)} MB)")
+                    video_path = convert_webm_to_mp4(dest_v_path)
         except Exception as e:
             print(f"[-] Video handling note: {e}")
 
@@ -735,6 +737,36 @@ def generate_animated_proof_gif(
     except Exception as e:
         print(f"[-] Note generating animated proof GIF: {e}")
     return None
+
+
+def convert_webm_to_mp4(webm_path: Path) -> Path:
+    """
+    Converts Playwright WebM to standard H.264 MP4 with +faststart.
+    Guarantees instant, native playback in Gmail web and mobile players without error.
+    """
+    if not webm_path or not webm_path.exists():
+        return webm_path
+    mp4_path = webm_path.with_suffix(".mp4")
+    try:
+        import imageio_ffmpeg
+        ffmpeg_bin = imageio_ffmpeg.get_ffmpeg_exe()
+        cmd = [
+            ffmpeg_bin, "-y",
+            "-i", str(webm_path),
+            "-c:v", "libx264",
+            "-pix_fmt", "yuv420p",
+            "-preset", "fast",
+            "-crf", "23",
+            "-movflags", "+faststart",
+            str(mp4_path)
+        ]
+        res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=45)
+        if res.returncode == 0 and mp4_path.exists() and mp4_path.stat().st_size > 0:
+            print(f"  🎬 [MP4 CONVERTED] {mp4_path.name} ({round(mp4_path.stat().st_size / (1024*1024), 2)} MB) - Ready for Gmail Player")
+            return mp4_path
+    except Exception as e:
+        print(f"[-] MP4 conversion notice: {e}")
+    return webm_path
 
 
 # ==============================================================================
