@@ -23,185 +23,11 @@ TARGET_BASE_URL = "https://zyphuel.netlify.app"
 SEO_TARGET_DOMAIN = "zyphuel.netlify.app"
 
 # ----------------------------------------------------------------------
-# 1. Main Pages (10 Pages)
+# Target Domain & Base URL (For Organic Search Result Matching)
 # ----------------------------------------------------------------------
-MAIN_PAGES: List[Dict[str, str]] = [
-    {
-        "path": "/",
-        "name": "Home (Doorstep Fuel Delivery Lahore)",
-        "type": "Main Page",
-        "live_url": "https://zyphuel.netlify.app/"
-    },
-    {
-        "path": "/order/",
-        "name": "Order Fuel (Online Fuel Booking & Dispatch Portal)",
-        "type": "Main Page",
-        "live_url": "https://zyphuel.netlify.app/order/"
-    },
-    {
-        "path": "/services/",
-        "name": "Services (Commercial Fuel Rates & Emergency Delivery)",
-        "type": "Main Page",
-        "live_url": "https://zyphuel.netlify.app/services/"
-    },
-    {
-        "path": "/about/",
-        "name": "About Us (Company Story & Founder Profile)",
-        "type": "Main Page",
-        "live_url": "https://zyphuel.netlify.app/about/"
-    },
-    {
-        "path": "/download/",
-        "name": "Download App (Official Android APK Download)",
-        "type": "Main Page",
-        "live_url": "https://zyphuel.netlify.app/download/"
-    },
-    {
-        "path": "/contact/",
-        "name": "Contact Us (24/7 Helpline & Dispatch Support Desk)",
-        "type": "Main Page",
-        "live_url": "https://zyphuel.netlify.app/contact/"
-    },
-    {
-        "path": "/blog/",
-        "name": "Blog Archive (All Energy & Tech Articles Index)",
-        "type": "Main Page",
-        "live_url": "https://zyphuel.netlify.app/blog/"
-    },
-    {
-        "path": "/privacy/",
-        "name": "Privacy Policy (Data Protection & Privacy Policy)",
-        "type": "Main Page",
-        "live_url": "https://zyphuel.netlify.app/privacy/"
-    },
-    {
-        "path": "/terms/",
-        "name": "Terms of Use (User Terms & Operational Agreement)",
-        "type": "Main Page",
-        "live_url": "https://zyphuel.netlify.app/terms/"
-    }
-]
+TARGET_BASE_URL = "https://zyphuel.netlify.app"
+SEO_TARGET_DOMAIN = "zyphuel.netlify.app"
 
-# ----------------------------------------------------------------------
-# 2. Subpages / Blog Guides (6 Dedicated Articles)
-# ----------------------------------------------------------------------
-BLOG_GUIDES: List[Dict[str, str]] = [
-    {
-        "path": "/blog/future-of-fuel-delivery-lahore/",
-        "name": "Pakistan’s Shift to Daily Fuel Pricing: How OGRA’s 2026 Reform Works & Why App Alerts Protect Consumers",
-        "type": "Blog Guide",
-        "live_url": "https://zyphuel.netlify.app/blog/future-of-fuel-delivery-lahore/"
-    },
-    {
-        "path": "/blog/download-zyphuel-apk-guide/",
-        "name": "How to Download and Install Zyphuel APK: Biometrics, Live GPS Auto-Pinning & Daily Rate Sync",
-        "type": "Blog Guide",
-        "live_url": "https://zyphuel.netlify.app/blog/download-zyphuel-apk-guide/"
-    },
-    {
-        "path": "/blog/generator-refueling-services-lahore/",
-        "name": "Powering Through Load-Shedding: Industrial Generator Refueling & Direct Euro-V Diesel Logistics in Lahore",
-        "type": "Blog Guide",
-        "live_url": "https://zyphuel.netlify.app/blog/generator-refueling-services-lahore/"
-    },
-    {
-        "path": "/blog/generator-diesel-lpg-delivery-lahore/",
-        "name": "Commercial Generator Diesel & Sealed LPG Cylinder Refills: 2026 Safety Standards & Doorstep Delivery in Lahore",
-        "type": "Blog Guide",
-        "live_url": "https://zyphuel.netlify.app/blog/generator-diesel-lpg-delivery-lahore/"
-    },
-    {
-        "path": "/blog/iot-telemetry-fuel-delivery/",
-        "name": "Combating Pump Short-Fueling: Inside Zyphuel’s Calibrated Positive-Displacement Flow Meters & Cloud Telemetry",
-        "type": "Blog Guide",
-        "live_url": "https://zyphuel.netlify.app/blog/iot-telemetry-fuel-delivery/"
-    },
-    {
-        "path": "/blog/zyphuel-calibrated-telemetry-fleet/",
-        "name": "Mobile Energy Logistics in Lahore: Founder & CEO Muhammad Daniyal on Scaling Zyphuel",
-        "type": "Blog Guide",
-        "live_url": "https://zyphuel.netlify.app/blog/zyphuel-calibrated-telemetry-fleet/"
-    }
-]
-
-# ----------------------------------------------------------------------
-# 3. Special Error & Technical Feed Links
-# ----------------------------------------------------------------------
-SPECIAL_PAGES: List[Dict[str, str]] = [
-    {
-        "path": "/404.html",
-        "name": "404 Error Page (Not Found Handler)",
-        "type": "Special Page",
-        "live_url": "https://zyphuel.netlify.app/404.html"
-    }
-]
-
-TECHNICAL_FEEDS: List[Dict[str, str]] = [
-    {
-        "path": "/sitemap.xml",
-        "name": "XML Sitemap (Search Engines)",
-        "type": "Technical Feed",
-        "live_url": "https://zyphuel.netlify.app/sitemap.xml"
-    },
-    {
-        "path": "/robots.txt",
-        "name": "Robots File (Crawler Directives)",
-        "type": "Technical Feed",
-        "live_url": "https://zyphuel.netlify.app/robots.txt"
-    },
-    {
-        "path": "/feed.xml",
-        "name": "RSS 2.0 Feed (Content Syndication)",
-        "type": "Technical Feed",
-        "live_url": "https://zyphuel.netlify.app/feed.xml"
-    }
-]
-
-# ----------------------------------------------------------------------
-# Strict Deduplication Engine
-# Guarantees no route is duplicated even if trailing slashes or cases vary
-# ----------------------------------------------------------------------
-def deduplicate_routes(routes_list: List[Dict[str, str]]) -> List[Dict[str, str]]:
-    """
-    Enforces strict uniqueness across all configured routes.
-    Strips trailing slashes for comparison key so '/service' and '/service/'
-    or accidental duplicates cannot coexist.
-    """
-    seen_keys = set()
-    unique_routes: List[Dict[str, str]] = []
-    
-    for r in routes_list:
-        raw_path = r["path"].strip()
-        # Normalization key: lowercase and strip trailing slash (except root '/')
-        norm_key = raw_path.lower()
-        if norm_key != "/" and norm_key.endswith("/"):
-            norm_key = norm_key.rstrip("/")
-            
-        if norm_key not in seen_keys:
-            seen_keys.add(norm_key)
-            unique_routes.append(r)
-            
-    return unique_routes
-
-# All 17 Core Site Pages (10 Main + 6 Articles + 1 404 Handler)
-ALL_SITE_PAGES = deduplicate_routes(MAIN_PAGES + BLOG_GUIDES + SPECIAL_PAGES)
-
-# Master Page Routes Monitored by the Watchdog & Load Tester (Total 20 Unique Endpoints)
-PAGE_ROUTES = deduplicate_routes(MAIN_PAGES + BLOG_GUIDES + SPECIAL_PAGES + TECHNICAL_FEEDS)
-
-# ----------------------------------------------------------------------
-# Internal Site Search Simulation (Strictly "Zyphuel" - Never Website Links)
-# ----------------------------------------------------------------------
-SEARCH_KEYWORDS = [
-    "Zyphuel"
-]
-
-SEARCH_ENDPOINTS = [
-    "/?s={query}",
-    "/?search={query}",
-    "/blog/?search={query}",
-    "/services/?search={query}"
-]
 
 # ----------------------------------------------------------------------
 # Organic Search Engine & Google Promotion Settings
@@ -431,33 +257,35 @@ BROWSER_USER_AGENTS = [p["user_agent"] for p in BROWSER_PROFILES]
 SEO_QUERIES_PER_CYCLE = 2
 
 # Realistic Human Reading & Dwell Time for SEO Boost
-SEO_READ_DWELL_MIN = 15  # seconds minimum to read page
-SEO_READ_DWELL_MAX = 28  # seconds maximum to simulate deep user engagement
-SEO_INTERNAL_LINKS_EXPLORE = 1  # clicks internal link to achieve 0% bounce rate
+SEO_READ_DWELL_MIN = 10  # seconds minimum to dwell on Zyphuel landing
+SEO_READ_DWELL_MAX = 18  # seconds maximum to simulate authentic human engagement
+SEO_INTERNAL_LINKS_EXPLORE = 0  # 0: Pure brand focus on homepage, no internal link crawling
 
 # ----------------------------------------------------------------------
-# Continuous 86,400 Searches / Day & 7,200 Search Milestone Trigger
+# Continuous 86,400 Searches / Day & 3,600 Search Milestone Trigger
 # 86,400 searches in 24 hours = 1 search per second non-stop
-# Email Trigger: Exactly every 7,200 searches = 12 emails per day (86,400 / 7,200 = 12)
+# Email Trigger: Exactly every 3,600 searches = 24 emails per day (86,400 / 3,600 = 24)
+# Schedule: 1 email every 60 minutes (1 hour) = 24 emails per day
 # ----------------------------------------------------------------------
 SEARCH_TARGET_PER_DAY = 86400
 SEARCH_INTERVAL_SECONDS = 1.0       # 1 search per second = 86,400/day
 SEARCH_WORKERS = 4                  # Concurrent async workers to guarantee 86,400/day pace
-SEARCHES_PER_EMAIL_MILESTONE = 7200 # Detailed email report sent every 7,200 searches
-MILESTONES_PER_DAY = SEARCH_TARGET_PER_DAY // SEARCHES_PER_EMAIL_MILESTONE  # Exactly 12 per day
+SEARCHES_PER_EMAIL_MILESTONE = 3600 # Detailed email report sent every 3,600 searches
+MILESTONES_PER_DAY = SEARCH_TARGET_PER_DAY // SEARCHES_PER_EMAIL_MILESTONE  # Exactly 24 per day
 
 # ----------------------------------------------------------------------
-# Email Notification Budget: Exactly 12 Emails / Day (Strictly within 10-15)
-# 86,400 searches / 7,200 per email = 12 emails per day
-# Time between emails: 7,200s (exactly 2 hours)
-# Hard safety cap: 14 emails maximum per day (never exceeds 15)
+# Email Notification Budget: Exactly 24 Emails / Day (1 Every 1 Hour)
+# 86,400 searches / 3,600 per email = 24 emails per day
+# Time between emails: 3,600s (exactly 1 hour / 60 minutes)
+# Hard safety cap: 28 emails maximum per day (allows 24 scheduled + manual tests)
 # ----------------------------------------------------------------------
-DAILY_EMAIL_TARGET = MILESTONES_PER_DAY  # Exactly 12 emails per day
-MAX_EMAILS_PER_DAY = 14                  # Strict hard safety cap (never exceeds 15)
-RUNS_PER_DAY = DAILY_EMAIL_TARGET
+DAILY_EMAIL_TARGET = MILESTONES_PER_DAY  # Exactly 24 emails per day
+MAX_EMAILS_PER_DAY = 28                  # Hard safety ceiling
+RUNS_PER_DAY = DAILY_EMAIL_TARGET        # Exactly 24 runs per day
 
-# Interval between email inspection cycles: 7,200 seconds = 2 hours
-INTERVAL_SECONDS = 7200
+# Interval between email inspection cycles: 3,600 seconds = 1 hour (60 minutes)
+INTERVAL_SECONDS = 3600
+
 
 # ----------------------------------------------------------------------
 # Browser Automation Settings (Playwright)

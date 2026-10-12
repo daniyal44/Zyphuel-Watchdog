@@ -144,7 +144,7 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
     print("\n" + "#" * 76)
     print(f"⏰ EXECUTING WATCHDOG & SEO PROMOTION CYCLE [Run {run_number} of {RUNS_PER_DAY} for {date.today()}]")
     print(f"🎯 Target       : {TARGET_BASE_URL}")
-    print(f"📧 Proof To     : {RECIPIENT_EMAIL} (Strict Budget: 10-15 Emails / Day)")
+    print(f"📧 Proof To     : {RECIPIENT_EMAIL} (Schedule: 24 Emails / Day - 1 Every 1 Hour)")
     print(f"⚡ Searches Today: {initial_state.get('searches_today', 0):,} / {SEARCH_TARGET_PER_DAY:,} ('{PRIMARY_SEARCH_KEYWORD}')")
     print(f"🕒 Timestamp    : {datetime.now().strftime('%Y-%m-%d %I:%M:%S %p')}")
     print("#" * 76)
@@ -159,10 +159,10 @@ async def execute_monitor_cycle(headless: bool = True) -> bool:
         promos = (seo_summary.get("all_promotions") or [seo_summary]) if seo_summary else []
         queries_cnt = len(promos)
         brand_cnt = sum(1 for p in promos if p.get("tier") == "brand" or "Brand" in p.get("category", "") or p.get("keyword") == PRIMARY_SEARCH_KEYWORD)
-        article_cnt = sum(1 for p in promos if p.get("tier") == "article" or "Article" in p.get("category", ""))
+        article_cnt = 0
         clicks_cnt = seo_summary.get("total_clicks", 0) if seo_summary else 0
         dwell_sec = seo_summary.get("total_website_stay_sec", 0.0) if seo_summary else 0.0
-        articles_read_cnt = len(seo_summary.get("articles_read_in_cycle", [])) if seo_summary else 0
+        articles_read_cnt = 0
 
         final_state = load_or_update_state(
             run_increment=False,
@@ -210,7 +210,7 @@ async def start_web_server(port: int = 8080):
         searches = st.get("searches_today", 0)
         target = st.get("daily_search_target", SEARCH_TARGET_PER_DAY)
         pct = round((searches / target) * 100, 2) if target > 0 else 0.0
-        m_num = st.get("milestones_completed_today", searches // 7200)
+        m_num = st.get("milestones_completed_today", searches // 3600)
         emails = st.get("emails_sent_today", 0)
         
         html = f"""<!DOCTYPE html>
@@ -266,11 +266,11 @@ async def start_web_server(port: int = 8080):
             </div>
             <div class="stat">
                 <div class="stat-lbl">Milestone</div>
-                <div class="stat-val">#{m_num} / 12</div>
+                <div class="stat-val">#{m_num} / 24</div>
             </div>
             <div class="stat">
                 <div class="stat-lbl">Emails Today</div>
-                <div class="stat-val">{emails} / 12</div>
+                <div class="stat-val">{emails} / 24</div>
             </div>
         </div>
 
@@ -316,18 +316,19 @@ async def daemon_loop(interval: int, headless: bool, max_cycles: Optional[int] =
     """
     Continuous 24/7 background scheduler loop:
     1. Runs the 24/7 Non-Stop 86,400 Search Engine (1 search/sec for 'Zyphuel').
-    2. Runs periodic visual website inspection & email proof delivery (12 emails/day, every 2 hours).
+    2. Runs periodic visual website inspection & email proof delivery (24 emails/day, every 1 hour).
     3. Runs an HTTP status server on Render or cloud environments.
     """
     print("\n" + "=" * 76)
     print("🚀 ZYPHUEL 24/7 AUTONOMOUS WATCHDOG & 86,400 NON-STOP SEARCH ENGINE")
     print(f"⏱️  Watchdog Interval : Every {interval} seconds (~{interval // 60} minutes)")
-    print(f"🔄 Daily Email Target: {RUNS_PER_DAY} milestone reports per day (STRICT 10-15 LIMIT)")
+    print(f"🔄 Daily Email Target: {RUNS_PER_DAY} milestone reports per day (1 Every 1 Hour)")
     print(f"⚡ Search Target     : {SEARCH_TARGET_PER_DAY:,} searches / day (1 per second non-stop)")
     print(f"🔑 Search Keyword    : STRICTLY '{PRIMARY_SEARCH_KEYWORD}'")
     if max_cycles:
         print(f"🎯 Cycles Limit      : Running {max_cycles} cycles in this session")
     print(f"📧 Proof Delivery    : {RECIPIENT_EMAIL}")
+    print("=" * 76 + "\n")
     print("=" * 76 + "\n")
 
     # Start optional cloud HTTP status server (for Render / Railway)

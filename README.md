@@ -2,8 +2,8 @@
 
 [![Status](https://img.shields.io/badge/Status-Active%20Watchdog%20%26%20Search%20Engine-brightgreen.svg)](#)
 [![Daily Searches](https://img.shields.io/badge/Daily%20Searches-86%2C400%20Searches%2FDay-blue.svg)](#)
-[![Milestone Trigger](https://img.shields.io/badge/Email%20Trigger-Every%207%2C200%20Searches-purple.svg)](#)
-[![Daily Emails](https://img.shields.io/badge/Daily%20Emails-12%20Emails%2FDay%20(10--15%20Budget)-orange.svg)](#)
+[![Milestone Trigger](https://img.shields.io/badge/Email%20Trigger-Every%203%2C600%20Searches-purple.svg)](#)
+[![Daily Emails](https://img.shields.io/badge/Daily%20Emails-24%20Emails%2FDay%20(Hourly)-orange.svg)](#)
 [![Search Query](https://img.shields.io/badge/Query-STRICTLY%20%27Zyphuel%27-red.svg)](#)
 
 Enterprise-grade autonomous monitoring and continuous search engine promotion suite for **[Zyphuel](https://zyphuel.netlify.app)**.
@@ -15,18 +15,20 @@ Enterprise-grade autonomous monitoring and continuous search engine promotion su
 ### 1. ⚡ 86,400 Searches / Day (1 Search Per Second Non-Stop 24/7)
 - Continuously runs an asynchronous search stream executing **86,400 searches every 24 hours** (1 search every second).
 - Search Query: **STRICTLY `"Zyphuel"`** across all search engines and browser profiles.
+- All internal site links and subpage crawl scripts have been removed to focus 100% on pure brand keyword promotion.
 
-### 2. 🎯 Email Report Trigger: Exactly Every 7,200 Searches (12 Emails / Day)
+### 2. 🎯 Email Report Trigger: Exactly Every 3,600 Searches (24 Emails / Day)
 The system calculates email frequency directly from search milestones:
 
 $$\text{Daily Total Searches} = 86,400$$
-$$\text{Searches Per Milestone Email} = 7,200$$
+$$\text{Searches Per Milestone Email} = 3,600$$
 
-$$\text{Daily Total Emails} = \frac{86,400}{7,200} = \mathbf{12 \text{ Emails / Day}}$$
-$$\text{Time Between Emails} = \frac{7,200 \text{ searches}}{3,600 \text{ searches/hour}} = \mathbf{2 \text{ Hours (120 Minutes)}}$$
+$$\text{Daily Total Emails} = \frac{86,400}{3,600} = \mathbf{24 \text{ Emails / Day}}$$
+$$\text{Time Between Emails} = \frac{3,600 \text{ searches}}{3,600 \text{ searches/hour}} = \mathbf{1 \text{ Hour (60 Minutes)}}$$
 
-* **Email Budget Compliance**: Delivers exactly **12 emails per day** (comfortably within the 10–15 emails/day budget).
-* **Hard Safety Cap**: `MAX_EMAILS_PER_DAY = 14`. Prevents inbox spam under any retry loop.
+* **Target Cadence**: Delivers exactly **24 emails per day** (1 email every hour).
+* **Hard Safety Cap**: `MAX_EMAILS_PER_DAY = 28`. Prevents inbox spam under any retry loop.
+* **Direct Video Proof Visibility**: In addition to attaching the full `.webm` video (up to 18 MB), the engine generates an animated GIF preview (`proof_video_preview.gif`) embedded directly inline (`cid:proof_video_preview`) so visual video proof is immediately visible in email clients without requiring external players.
 
 ### 3. 🔍 Comprehensive Multi-Search Engine Network
 Searches rotate continuously across 12 search engines:

@@ -24,9 +24,6 @@ if hasattr(sys.stdout, "reconfigure"):
 
 from config import (
     TARGET_BASE_URL,
-    PAGE_ROUTES,
-    SEARCH_KEYWORDS,
-    SEARCH_ENDPOINTS,
     VIEWPORT_WIDTH,
     VIEWPORT_HEIGHT,
     SCROLL_STEP_PX_MIN,
@@ -220,9 +217,9 @@ async def run_playwright_suite(
             except Exception:
                 pass
 
-        # Phase 2: Full Route Inspection & Stepped Reading (Clean Context, no video overhead)
+        # Phase 2: Direct Homepage Health & Accessibility Check
         print("\n" + "-" * 76)
-        print("📑 [PAGE INSPECTOR] Inspecting & Scrolling All Zyphuel Pages")
+        print("📑 [HOMEPAGE VERIFICATION] Checking Main Zyphuel Homepage Status")
         print("-" * 76)
 
         context = await browser.new_context(
@@ -234,43 +231,17 @@ async def run_playwright_suite(
         except Exception:
             pass
 
-        targets = []
-        for p_route in PAGE_ROUTES:
-            full_url = urllib.parse.urljoin(TARGET_BASE_URL, p_route["path"])
-            targets.append({"url": full_url, "name": p_route["name"], "type": p_route.get("type", "Page")})
-
-        for _ in range(2):
-            kw = random.choice(SEARCH_KEYWORDS)
-            tmpl = random.choice(SEARCH_ENDPOINTS)
-            q_path = tmpl.format(query=urllib.parse.quote_plus(kw))
-            s_url = urllib.parse.urljoin(TARGET_BASE_URL, q_path)
-            targets.append({"url": s_url, "name": f"Search: '{kw}'", "type": "Search"})
-
-        screenshot_budget = MAX_EMAIL_ATTACHMENTS - len(screenshot_paths)
-        taken_screenshots = 0
-
-        for idx, t in enumerate(targets, start=1):
-            should_snap = taken_screenshots < screenshot_budget
-            sys.stdout.write(f"[{idx:>2}/{len(targets)}] Inspecting & Scrolling: {t['name']:<28} ... ")
-            sys.stdout.flush()
-
-            rec, sc_path = await inspect_single_target(
-                context=context,
-                url=t["url"],
-                name=t["name"],
-                req_type=t["type"],
-                run_tag=run_tag,
-                should_capture_screenshot=should_snap
-            )
-
-            status_icon = "✅" if 200 <= rec["status"] < 300 else "⚠️"
-            err_note = f" (Errors: {len(rec['console_errors'])})" if rec["console_errors"] else ""
-            print(f"{status_icon} HTTP {rec['status']} in {rec['load_time_sec']:.2f}s{err_note}")
-
-            results.append(rec)
-            if sc_path:
-                screenshot_paths.append(sc_path)
-                taken_screenshots += 1
+        rec, sc_path = await inspect_single_target(
+            context=context,
+            url=TARGET_BASE_URL + "/",
+            name="Home (Doorstep Fuel Delivery Lahore)",
+            req_type="Main Page",
+            run_tag=run_tag,
+            should_capture_screenshot=False
+        )
+        status_icon = "✅" if 200 <= rec["status"] < 300 else "⚠️"
+        print(f"{status_icon} Home HTTP {rec['status']} in {rec['load_time_sec']:.2f}s")
+        results.append(rec)
 
         try:
             await context.close()
@@ -284,28 +255,13 @@ async def run_playwright_suite(
     if seo_summary is None:
         seo_summary = {}
 
-    articles_read_in_cycle: List[Dict[str, Any]] = []
-    if seo_summary.get("all_articles_read"):
-        articles_read_in_cycle.extend(seo_summary["all_articles_read"])
-
-    for r in results:
-        if r.get("type") == "Blog Guide" or ("/blog/" in r.get("path", "") and r.get("path", "").rstrip("/") != "/blog"):
-            articles_read_in_cycle.append({
-                "title": r.get("name", "Zyphuel Dedicated Blog Guide"),
-                "path": r.get("path", ""),
-                "status": r.get("status", 200),
-                "dwell_sec": r.get("dwell_time_sec", 6.5),
-                "load_sec": r.get("load_time_sec", 0.0),
-                "source": "Site Route Deep Inspection"
-            })
-
     promo_stay = seo_summary.get("total_stay_sec", 0.0)
     inspection_stay = sum(r.get("dwell_time_sec", 0.0) for r in results)
     total_website_stay_sec = promo_stay + inspection_stay
 
     clicks_trail = seo_summary.get("all_clicks", [])
 
-    seo_summary["articles_read_in_cycle"] = articles_read_in_cycle
+    seo_summary["articles_read_in_cycle"] = []
     seo_summary["total_website_stay_sec"] = total_website_stay_sec
     seo_summary["clicks_trail"] = clicks_trail
     seo_summary["total_clicks"] = len(clicks_trail)
@@ -338,63 +294,42 @@ async def run_aiohttp_suite(
         seo_summary, _, _ = await execute_search_engine_promotion_http(session, run_number)
 
 
-        # Phase 2: Inspect All Zyphuel Pages
+        # Phase 2: Direct Homepage Health Check
         print("\n" + "-" * 76)
-        print("📑 [PAGE INSPECTOR] Inspecting All Zyphuel Routes")
+        print("📑 [HOMEPAGE VERIFICATION] Checking Main Zyphuel Homepage Status")
         print("-" * 76)
 
-        targets = []
-        for p_route in PAGE_ROUTES:
-            full_url = urllib.parse.urljoin(TARGET_BASE_URL, p_route["path"])
-            targets.append({"url": full_url, "name": p_route["name"], "type": p_route.get("type", "Page")})
+        headers = {
+            "User-Agent": random.choice(BROWSER_USER_AGENTS),
+            "Accept-Encoding": "gzip, deflate",
+            "Referer": "https://www.google.com/search?q=Zyphuel"
+        }
 
-        for _ in range(2):
-            kw = random.choice(SEARCH_KEYWORDS)
-            tmpl = random.choice(SEARCH_ENDPOINTS)
-            q_path = tmpl.format(query=urllib.parse.quote_plus(kw))
-            s_url = urllib.parse.urljoin(TARGET_BASE_URL, q_path)
-            targets.append({"url": s_url, "name": f"Search: '{kw}'", "type": "Search"})
-
-        for idx, t in enumerate(targets, start=1):
-            sys.stdout.write(f"[{idx:>2}/{len(targets)}] Checking: {t['name']:<28} ... ")
-            sys.stdout.flush()
-
-            headers = {
-                "User-Agent": random.choice(BROWSER_USER_AGENTS),
-                "Accept-Encoding": "gzip, deflate",
-                "Referer": "https://www.google.com/search?q=Zyphuel"
-            }
-
-            t0 = time.perf_counter()
+        t0 = time.perf_counter()
+        status = 0
+        try:
+            async with session.get(TARGET_BASE_URL + "/", headers=headers, timeout=12) as resp:
+                await resp.read()
+                status = resp.status
+        except Exception:
             status = 0
-            try:
-                async with session.get(t["url"], headers=headers, timeout=12) as resp:
-                    await resp.read()
-                    status = resp.status
-            except Exception:
-                status = 0
 
-            load_sec = time.perf_counter() - t0
-            parsed_path = urllib.parse.urlparse(t["url"]).path or "/"
-            if urllib.parse.urlparse(t["url"]).query:
-                parsed_path += f"?{urllib.parse.urlparse(t['url']).query}"
-
-            dwell_sec = 2.0 if t["type"] != "Technical Feed" else 0.2
-            rec = {
-                "name": t["name"],
-                "path": parsed_path,
-                "url": t["url"],
-                "type": t["type"],
-                "status": status,
-                "load_time_sec": load_sec,
-                "dwell_time_sec": dwell_sec,
-                "console_errors": [],
-                "failed_requests": [],
-                "screenshot_saved": False
-            }
-            results.append(rec)
-            status_icon = "✅" if 200 <= status < 300 else "⚠️"
-            print(f"{status_icon} HTTP {status} in {load_sec:.2f}s")
+        load_sec = time.perf_counter() - t0
+        rec = {
+            "name": "Home (Doorstep Fuel Delivery Lahore)",
+            "path": "/",
+            "url": TARGET_BASE_URL + "/",
+            "type": "Main Page",
+            "status": status,
+            "load_time_sec": load_sec,
+            "dwell_time_sec": 2.0,
+            "console_errors": [],
+            "failed_requests": [],
+            "screenshot_saved": False
+        }
+        results.append(rec)
+        status_icon = "✅" if 200 <= status < 300 else "⚠️"
+        print(f"{status_icon} HTTP {status} in {load_sec:.2f}s")
 
     total_duration = time.perf_counter() - t_start
     print(f"\n✨ Completed inspection cycle in {total_duration:.2f}s.")
@@ -402,25 +337,13 @@ async def run_aiohttp_suite(
     if seo_summary is None:
         seo_summary = {}
 
-    articles_read_in_cycle = []
-    for r in results:
-        if r.get("type") == "Blog Guide" or ("/blog/" in r.get("path", "") and r.get("path", "").rstrip("/") != "/blog"):
-            articles_read_in_cycle.append({
-                "title": r.get("name", "Zyphuel Dedicated Blog Guide"),
-                "path": r.get("path", ""),
-                "status": r.get("status", 200),
-                "dwell_sec": r.get("dwell_time_sec", 2.0),
-                "load_sec": r.get("load_time_sec", 0.0),
-                "source": "Site Route Deep Inspection"
-            })
-
     promo_stay = seo_summary.get("total_stay_sec", 0.0)
     inspection_stay = sum(r.get("dwell_time_sec", 0.0) for r in results)
     total_website_stay_sec = promo_stay + inspection_stay
 
     clicks_trail = seo_summary.get("all_clicks", [])
 
-    seo_summary["articles_read_in_cycle"] = articles_read_in_cycle
+    seo_summary["articles_read_in_cycle"] = []
     seo_summary["total_website_stay_sec"] = total_website_stay_sec
     seo_summary["clicks_trail"] = clicks_trail
     seo_summary["total_clicks"] = len(clicks_trail)

@@ -1,9 +1,9 @@
 name: Zyphuel 24/7 Autonomous Watchdog & 86,400 SEO
 
 on:
-  # Schedule: Once every 2 hours = 12 runs per 24 hours (STRICT 10-15 emails/day budget)
+  # Schedule: Once every 1 hour = 24 runs per 24 hours (24 emails/day target)
   schedule:
-    - cron: '0 */2 * * *'
+    - cron: '0 * * * *'
   # Allow manual trigger at any time from GitHub UI or API
   workflow_dispatch:
 
@@ -29,7 +29,7 @@ jobs:
       - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install playwright python-dotenv aiohttp
+          pip install playwright python-dotenv aiohttp Pillow
 
       - name: Install Playwright Chromium with OS Dependencies
         run: |

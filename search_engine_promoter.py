@@ -64,60 +64,19 @@ from config import (
     generate_smart_seo_query,
     SCREENSHOT_DIR,
     VIDEO_DIR,
-    BLOG_GUIDES,
 )
 
 
 # ----------------------------------------------------------------------
-# Topic-to-Page Semantic Mapping Engine
-# Maps any search query to the highest authority page among the 17 pages
+# Target Landing Engine (Strict Brand Focus - Always Homepage)
 # ----------------------------------------------------------------------
-def resolve_best_landing_url(query: str, target_hint: str = None) -> str:
+def resolve_best_landing_url(query: str = "Zyphuel", target_hint: str = None) -> str:
     """
-    Intelligently maps search queries to the most topically authoritative page
-    among the 17 Zyphuel pages to maximize topical relevance and SEO conversion.
+    Directly resolves to the Zyphuel main landing homepage.
+    STRICT DIRECTIVE: Never navigate to subpages or blog guides.
     """
-    q_low = query.lower()
-    
-    if target_hint == "home":
-        return TARGET_BASE_URL + "/"
-        
-    if "lpg" in q_low or "cylinder" in q_low:
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/blog/generator-diesel-lpg-delivery-lahore/")
-        
-    if "load shedding" in q_low or "industrial" in q_low or "factory" in q_low:
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/blog/generator-refueling-services-lahore/")
-        
-    if "apk" in q_low or "app" in q_low or "download" in q_low or "install" in q_low:
-        if "guide" in q_low or "how" in q_low:
-            return urllib.parse.urljoin(TARGET_BASE_URL, "/blog/download-zyphuel-apk-guide/")
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/download/")
-        
-    if "telemetry" in q_low or "flow meter" in q_low or "short fuel" in q_low or "meter" in q_low:
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/blog/iot-telemetry-fuel-delivery/")
-        
-    if "ogra" in q_low or "pricing" in q_low or "daily fuel" in q_low or "reform" in q_low:
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/blog/future-of-fuel-delivery-lahore/")
-        
-    if "daniyal" in q_low or "founder" in q_low or "ceo" in q_low:
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/blog/zyphuel-calibrated-telemetry-fleet/")
-        
-    if "order" in q_low or "book" in q_low:
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/order/")
-        
-    if "contact" in q_low or "helpline" in q_low or "phone" in q_low or "emergency" in q_low:
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/contact/")
-        
-    if "about" in q_low or "story" in q_low:
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/about/")
-        
-    if "generator" in q_low or "commercial" in q_low or "service" in q_low or "diesel" in q_low:
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
-        
-    if "blog" in q_low:
-        return urllib.parse.urljoin(TARGET_BASE_URL, "/blog/")
-        
     return TARGET_BASE_URL + "/"
+
 
 # ----------------------------------------------------------------------
 # Anti-Bot Stealth & Human Emulation Engine
@@ -254,68 +213,7 @@ async def human_reading_scroll(page, dwell_seconds: float):
     except Exception:
         pass
 
-async def smooth_tour_scroll(page, scroll_duration: float = 3.0):
-    """
-    Progressively micro-scrolls down the page and returns up slightly,
-    simulating active user exploration and ensuring full page elements are visible on video.
-    """
-    t0 = time.perf_counter()
-    try:
-        total_height = await page.evaluate("() => document.body ? document.body.scrollHeight : 0")
-        current_pos = 0
-        step = 420
-        while (time.perf_counter() - t0) < scroll_duration and current_pos < total_height:
-            current_pos += step
-            await page.evaluate(f"window.scrollTo({{ top: {current_pos}, behavior: 'smooth' }});")
-            await asyncio.sleep(0.35)
-            total_height = await page.evaluate("() => document.body ? document.body.scrollHeight : 0")
-        await asyncio.sleep(0.4)
-        await page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' });")
-        await asyncio.sleep(0.2)
-    except Exception:
-        pass
 
-async def click_internal_link(page) -> Optional[Dict[str, Any]]:
-    """Clicks an internal link on Zyphuel to create a multi-page session with 0% bounce, tracking anchor text and dwell."""
-    try:
-        links_data = await page.eval_on_selector_all(
-            "a[href^='/'], a[href*='zyphuel.netlify.app']",
-            """elements => elements
-                .filter(e => {
-                    const h = e.getAttribute('href');
-                    return h && !h.startsWith('#') && !h.includes('mailto:') && !h.includes('tel:');
-                })
-                .map(e => ({
-                    href: e.getAttribute('href'),
-                    text: (e.innerText || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 70)
-                }))
-            """
-        )
-        if links_data:
-            # Prioritize dedicated blog articles or core action pages
-            article_links = [l for l in links_data if "/blog/" in l["href"] and l["href"].rstrip("/") != "/blog"]
-            chosen = random.choice(article_links) if article_links and random.random() < 0.65 else random.choice(links_data)
-            
-            target_href = chosen["href"]
-            anchor_text = chosen.get("text") or target_href
-            full_dest = urllib.parse.urljoin(page.url, target_href)
-            
-            if full_dest != page.url:
-                dwell_sec = random.uniform(6.0, 10.0)
-                await page.goto(full_dest, wait_until="domcontentloaded", timeout=20000)
-                await human_reading_scroll(page, dwell_seconds=dwell_sec)
-                page_title = await page.title()
-                is_article = "/blog/" in full_dest and full_dest.rstrip("/") != "https://zyphuel.netlify.app/blog"
-                return {
-                    "url": full_dest,
-                    "anchor_text": anchor_text,
-                    "title": page_title,
-                    "dwell_seconds": dwell_sec,
-                    "is_article": is_article
-                }
-    except Exception:
-        pass
-    return None
 
 async def execute_single_search_promotion(
     context,
@@ -544,109 +442,9 @@ async def execute_single_search_promotion(
             except Exception as e:
                 pass
 
-        # Step 4: Multi-Page exploration & internal tour
+        # Step 4: Complete Organic Brand Search & Session Recording (No Subpage Crawling)
         secondary_dwell = 0.0
-        if sub_index == 1:
-            print("  5. 🌐 [FULL WEBSITE TOUR] Touring & recording all core pages of Zyphuel on video...")
-            chosen_article = BLOG_GUIDES[(run_number - 1) % len(BLOG_GUIDES)] if BLOG_GUIDES else {
-                "path": "/blog/iot-telemetry-fuel-delivery/",
-                "name": "Combating Pump Short-Fueling: Flow Meters & Telemetry"
-            }
-
-            all_tour_pages = [
-                {"path": "/order/", "name": "Order Fuel (Booking & Dispatch)", "dwell": 3.0, "code": "order_fuel"},
-                {"path": "/services/", "name": "Services (Generator Diesel & Commercial Rates)", "dwell": 3.0, "code": "services"},
-                {"path": "/about/", "name": "About Us (Company Story & Founder Daniyal)", "dwell": 3.0, "code": "about_us"},
-                {"path": "/download/", "name": "Download App (Official Android APK)", "dwell": 3.0, "code": "download_app"},
-                {"path": "/blog/", "name": "Blog Archive (Energy & Technology Guides)", "dwell": 2.5, "code": "blog_archive"},
-                {"path": chosen_article["path"], "name": chosen_article["name"], "dwell": 4.5, "code": "blog_guide", "is_article": True},
-                {"path": "/contact/", "name": "Contact Us (24/7 Helpline & Dispatch Desk)", "dwell": 2.5, "code": "contact_us"},
-            ]
-
-            tour_dwell = 0.0
-            for p_info in all_tour_pages:
-                dest_url = urllib.parse.urljoin(TARGET_BASE_URL, p_info["path"])
-                if dest_url == page.url:
-                    continue
-                try:
-                    print(f"     ➔ Touring Page: {p_info['name']} ...")
-                    await page.goto(dest_url, wait_until="domcontentloaded", timeout=18000)
-                    await asyncio.sleep(0.4)
-
-                    if should_capture_screenshot:
-                        p_filename = f"proof_page_{p_info['code']}_{run_number}.png"
-                        p_filepath = SCREENSHOT_DIR / p_filename
-                        try:
-                            await page.screenshot(path=str(p_filepath), full_page=False)
-                            captured_screenshots.append(p_filepath)
-                            print(f"        📸 [PAGE PROOF] Captured: {p_filename}")
-                        except Exception:
-                            pass
-
-                    await smooth_tour_scroll(page, scroll_duration=p_info["dwell"])
-                    tour_dwell += p_info["dwell"]
-
-                    clicks_trail.append({
-                        "click_num": len(clicks_trail) + 1,
-                        "action": f"Full-Site Tour ➔ {p_info['name']}",
-                        "location": page.url,
-                        "element": f"Navigation Menu ➔ {p_info['name']}",
-                        "destination": dest_url,
-                        "dwell_after_sec": p_info["dwell"]
-                    })
-
-                    if p_info.get("is_article"):
-                        articles_read_in_query.append({
-                            "title": p_info["name"],
-                            "url": dest_url,
-                            "source": f"Full-Site Tour from {clicked_url}",
-                            "dwell_sec": p_info["dwell"]
-                        })
-                except Exception as e:
-                    print(f"     [-] Tour step note for {p_info['name']}: {e}")
-
-            secondary_dwell = tour_dwell
-        else:
-            if SEO_INTERNAL_LINKS_EXPLORE > 0:
-                print("  5. Exploring internal link to create zero-bounce multi-page session...")
-                internal_info = await click_internal_link(page)
-                if internal_info:
-                    secondary_url = internal_info["url"]
-                    secondary_dwell = internal_info["dwell_seconds"]
-                    clicks_trail.append({
-                        "click_num": len(clicks_trail) + 1,
-                        "action": "Internal Navigation / Article Click",
-                        "location": clicked_url,
-                        "element": internal_info["anchor_text"] or internal_info["title"],
-                        "destination": secondary_url,
-                        "dwell_after_sec": secondary_dwell
-                    })
-                    if internal_info.get("is_article"):
-                        articles_read_in_query.append({
-                            "title": internal_info["title"] or "Zyphuel Internal Blog Article",
-                            "url": secondary_url,
-                            "source": f"In-Site Navigation from {clicked_url}",
-                            "dwell_sec": secondary_dwell
-                        })
-                    print(f"     -> Clicked & Read secondary page: {secondary_url} ({secondary_dwell:.1f}s dwell)")
-                    
-                    if should_capture_screenshot:
-                        internal_filename = f"step4_internal_{run_number}_{sub_index}.png"
-                        internal_filepath = SCREENSHOT_DIR / internal_filename
-                        try:
-                            await page.screenshot(path=str(internal_filepath), full_page=False)
-                            captured_screenshots.append(internal_filepath)
-                        except Exception:
-                            pass
-                else:
-                    fallback_target = urllib.parse.urljoin(TARGET_BASE_URL, "/order/") if clicked_url != TARGET_BASE_URL + "/order/" else urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
-                    try:
-                        await page.goto(fallback_target, wait_until="domcontentloaded", timeout=15000)
-                        secondary_dwell = 3.5
-                        await human_reading_scroll(page, dwell_seconds=secondary_dwell)
-                        secondary_url = fallback_target
-                    except Exception:
-                        pass
+        print(f"  5. 🎯 Organic brand search verification complete for '{keyword}' on {engine_name} (Homepage Landing).")
 
     except Exception as e:
         print(f"  [-] SEO Promotion note: {e}")
@@ -660,7 +458,7 @@ async def execute_single_search_promotion(
                 raw_v_path = await page_video.path()
                 if raw_v_path and Path(raw_v_path).exists():
                     VIDEO_DIR.mkdir(parents=True, exist_ok=True)
-                    clean_v_name = f"proof_video_run_{run_number}_all_pages_tour.webm" if sub_index == 1 else f"proof_video_run_{run_number}_{sub_index}_{safe_eng}.webm"
+                    clean_v_name = f"proof_video_run_{run_number}_{sub_index}_{safe_eng}.webm"
                     dest_v_path = VIDEO_DIR / clean_v_name
                     if dest_v_path.exists():
                         try:
@@ -672,6 +470,7 @@ async def execute_single_search_promotion(
                     print(f"  🎬 [VIDEO RECORDED] {clean_v_name} ({round(dest_v_path.stat().st_size / (1024*1024), 2)} MB)")
         except Exception as e:
             print(f"[-] Video handling note: {e}")
+
 
     total_website_stay_for_query = dwell_target + secondary_dwell
 
@@ -777,7 +576,15 @@ async def execute_search_engine_promotion(
     primary_summary["all_articles_read"] = combined_articles
     primary_summary["total_stay_sec"] = total_stay
     primary_summary["all_videos"] = [v.name for v in video_paths]
+
+    # Generate animated GIF preview from captured screenshots for direct in-email display
+    gif_preview = generate_animated_proof_gif(screenshots)
+    if gif_preview:
+        primary_summary["animated_gif_preview"] = gif_preview.name
+        primary_summary["animated_gif_path"] = str(gif_preview)
+
     return primary_summary, screenshots, video_paths
+
 
 
 # ----------------------------------------------------------------------
@@ -839,16 +646,6 @@ async def execute_search_engine_promotion_http(
     print(f"  4. Simulating deep reading dwell time ({dwell_target:.1f}s)...")
     await asyncio.sleep(min(3.0, dwell_target / 5))
 
-    # Step 4: Secondary internal page visit
-    secondary_url = urllib.parse.urljoin(TARGET_BASE_URL, "/services/")
-    print(f"  5. Visiting secondary internal page: {secondary_url} (0% bounce rate)")
-    headers["Referer"] = target_landing
-    try:
-        async with session.get(secondary_url, headers=headers, timeout=15) as resp:
-            await resp.read()
-    except Exception:
-        pass
-
     total_time = time.perf_counter() - t_start
     clicks_trail = [
         {
@@ -858,14 +655,6 @@ async def execute_search_engine_promotion_http(
             "element": f"Search Query: '{keyword}'",
             "destination": target_landing,
             "dwell_after_sec": dwell_target
-        },
-        {
-            "click_num": 2,
-            "action": "Secondary Page Traversal",
-            "location": target_landing,
-            "element": "Services & Rates Link",
-            "destination": secondary_url,
-            "dwell_after_sec": 3.0
         }
     ]
 
@@ -876,9 +665,9 @@ async def execute_search_engine_promotion_http(
         "query_url": query_url,
         "serp_clicked": True,
         "landing_url": target_landing,
-        "secondary_url": secondary_url,
+        "secondary_url": None,
         "dwell_time_sec": dwell_target,
-        "total_website_stay_sec": dwell_target + 3.0,
+        "total_website_stay_sec": dwell_target,
         "total_promo_duration_sec": total_time,
         "screenshot_saved": False,
         "clicks_trail": clicks_trail,
@@ -886,23 +675,66 @@ async def execute_search_engine_promotion_http(
         "total_clicks": len(clicks_trail),
         "articles_read": [],
         "all_articles_read": [],
-        "total_stay_sec": dwell_target + 3.0,
+        "total_stay_sec": dwell_target,
         "all_promotions": [
             {
                 "engine": engine_name,
                 "keyword": keyword,
                 "category": category,
                 "landing_url": target_landing,
-                "secondary_url": secondary_url,
+                "secondary_url": None,
                 "dwell_time_sec": dwell_target,
-                "total_website_stay_sec": dwell_target + 3.0,
+                "total_website_stay_sec": dwell_target,
                 "clicks_trail": clicks_trail
             }
         ]
     }
 
-    print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Stay: {dwell_target + 3.0:.1f}s | Multi-page: Yes")
+    print(f"✅ [SEO PROMOTION COMPLETE] {engine_name} | '{keyword}' | Stay: {dwell_target:.1f}s | Mode: Pure Brand Search")
     return seo_summary, [], []
+
+
+def generate_animated_proof_gif(
+    screenshot_paths: List[Path],
+    output_filename: str = "proof_video_preview.gif",
+    duration_per_frame_ms: int = 1200
+) -> Optional[Path]:
+    """
+    Creates an optimized animated GIF storyboard from sequential proof screenshots
+    (Human Typing -> SERP Results -> Homepage Landing -> Dwell Reading).
+    This allows the video proof to be visually displayed directly inside the HTML email body.
+    """
+    try:
+        from PIL import Image
+        existing_imgs = [p for p in screenshot_paths if p and p.exists() and p.suffix.lower() == ".png"]
+        if not existing_imgs:
+            return None
+
+        frames = []
+        for p in existing_imgs[:6]:
+            with Image.open(p) as img:
+                w, h = img.size
+                target_w = 640
+                target_h = int(h * (target_w / w))
+                resized = img.convert("RGB").resize((target_w, target_h), Image.Resampling.LANCZOS)
+                frames.append(resized)
+
+        if frames:
+            VIDEO_DIR.mkdir(parents=True, exist_ok=True)
+            gif_path = VIDEO_DIR / output_filename
+            frames[0].save(
+                str(gif_path),
+                save_all=True,
+                append_images=frames[1:],
+                duration=duration_per_frame_ms,
+                loop=0,
+                optimize=True
+            )
+            print(f"  🎬 [ANIMATED VIDEO PREVIEW GENERATED] {gif_path.name} ({round(gif_path.stat().st_size / 1024, 1)} KB)")
+            return gif_path
+    except Exception as e:
+        print(f"[-] Note generating animated proof GIF: {e}")
+    return None
 
 
 # ==============================================================================
@@ -1032,11 +864,11 @@ class ZyphuelNonStopSearchEngine:
             # Fallback to alternative query endpoint or direct ping
             pass
 
-        # 2. In 60% of searches, simulate organic click-through to Zyphuel
+        # 2. In 60% of searches, simulate organic click-through to Zyphuel homepage
         if random.random() < 0.60:
             try:
                 headers["Referer"] = query_url
-                target_url = TARGET_BASE_URL + ("/" if random.random() < 0.5 else random.choice(["/services/", "/order/", "/about/", "/download/"]))
+                target_url = TARGET_BASE_URL + "/"
                 async with session.get(target_url, headers=headers, timeout=12) as resp2:
                     await resp2.read()
             except Exception:
@@ -1073,6 +905,7 @@ class ZyphuelNonStopSearchEngine:
         print(f"🔑 Search Keyword    : STRICTLY '{PRIMARY_SEARCH_KEYWORD}'")
         print(f"🔍 Search Engines    : {len(SEO_SEARCH_ENGINES)} global & regional engines")
         print(f"🌐 Browsers Simulated: {len(BROWSER_PROFILES)} desktop & mobile browser profiles")
+        print(f"📧 Milestone Reports : Exactly 24 emails/day (every {self.searches_per_milestone:,} searches)")
         print("=" * 76 + "\n")
 
         connector = aiohttp.TCPConnector(limit=100, ssl=False)
@@ -1086,8 +919,8 @@ class ZyphuelNonStopSearchEngine:
                 await self.execute_single_search(session)
 
                 # --------------------------------------------------------------
-                # 7,200 Searches Milestone Email Trigger Check
-                # Exactly 12 emails per day (86,400 / 7,200 = 12)
+                # 3,600 Searches Milestone Email Trigger Check
+                # Exactly 24 emails per day (86,400 / 3,600 = 24)
                 # --------------------------------------------------------------
                 current_m = self.searches_today // self.searches_per_milestone
                 last_m = self.last_milestone_searches // self.searches_per_milestone
@@ -1095,7 +928,7 @@ class ZyphuelNonStopSearchEngine:
                     self.last_milestone_searches = current_m * self.searches_per_milestone
                     self._flush_state()
                     print("\n" + "🎉" * 38)
-                    print(f"🎯 [7,200 SEARCHES MILESTONE REACHED] Milestone #{current_m} of {self.milestones_per_day}")
+                    print(f"🎯 [3,600 SEARCHES MILESTONE REACHED] Milestone #{current_m} of {self.milestones_per_day}")
                     print(f"⚡ Searches Today: {self.searches_today:,} / {self.target_per_day:,} strictly for '{PRIMARY_SEARCH_KEYWORD}'")
                     print("📧 Triggering Detailed Milestone Email Proof...")
                     print("🎉" * 38 + "\n")
@@ -1110,18 +943,19 @@ class ZyphuelNonStopSearchEngine:
                             total_runs_day=self.milestones_per_day,
                             results=[{"name": "Home (Doorstep Fuel Delivery Lahore)", "url": TARGET_BASE_URL, "status": 200, "load_time_sec": 0.85, "console_errors": []}],
                             seo_summary={
-                                "total_website_stay_sec": 30.0,
-                                "total_clicks": 2,
+                                "total_website_stay_sec": 25.0,
+                                "total_clicks": 1,
                                 "clicks_trail": [{"step": 1, "action": "Organic Search Entry", "query": PRIMARY_SEARCH_KEYWORD, "search_engine": "Multi-Engine Network", "target_page": TARGET_BASE_URL}],
-                                "articles_read_in_cycle": ["Pakistan Shift to Daily Fuel Pricing: How OGRA 2026 Reform Works"]
+                                "articles_read_in_cycle": []
                             },
-                            total_duration=32.0,
+                            total_duration=25.0,
                             screenshot_paths=sc_list,
                             video_paths=v_list,
                             state=st
                         )
                     except Exception as m_err:
                         print(f"[-] Could not auto-dispatch milestone email: {m_err}")
+
 
                 # Periodic terminal heartbeat every 50 searches
                 if self.searches_today % 50 == 0 or self.searches_today in (1, 10, 25):

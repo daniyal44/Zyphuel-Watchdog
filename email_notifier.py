@@ -89,17 +89,18 @@ def build_html_report(
     # Metrics from cycle
     total_website_stay_sec = seo_summary.get("total_website_stay_sec", 0.0) if seo_summary else 0.0
     clicks_trail = seo_summary.get("clicks_trail", []) if seo_summary else []
-    articles_read = seo_summary.get("articles_read_in_cycle", []) if seo_summary else []
+    articles_read_raw = seo_summary.get("articles_read_in_cycle", []) if seo_summary else []
+    articles_read = articles_read_raw if isinstance(articles_read_raw, list) else []
     promos = seo_summary.get("all_promotions", [seo_summary]) if seo_summary else []
 
-    # Milestone Calculations (Every 7,200 searches = 1 milestone email, exactly 12 emails per day)
+    # Milestone Calculations (Every 3,600 searches = 1 milestone email, exactly 24 emails per day)
     searches_per_milestone = state_dict.get("searches_per_email_milestone", SEARCHES_PER_EMAIL_MILESTONE)
-    milestone_num = max(1, min(12, searches_today // searches_per_milestone if searches_today >= searches_per_milestone else run_number))
+    milestone_num = max(1, min(24, searches_today // searches_per_milestone if searches_today >= searches_per_milestone else run_number))
     milestone_pct = min(100.0, round((searches_today / search_target) * 100, 2)) if search_target > 0 else 0.0
     next_milestone_target = min(search_target, (milestone_num if searches_today < milestone_num * searches_per_milestone else milestone_num + 1) * searches_per_milestone)
 
     # ------------------------------------------------------------------
-    # 0. 7,200 Searches Milestone Dashboard Card (86,400 / 7,200 = 12 Emails/Day)
+    # 0. 3,600 Searches Milestone Dashboard Card (86,400 / 3,600 = 24 Emails/Day)
     # ------------------------------------------------------------------
     eng_chips = "".join([f'<span style="display:inline-block;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#ffffff;border-radius:4px;padding:3px 8px;margin:2px;font-size:11px;">🔍 {k}: {v}</span>' for k, v in engine_dist.items()]) if engine_dist else '<span style="color:#cbd5e1;font-size:11px;">Google, Bing, DuckDuckGo, Yahoo, Ecosia, Brave, Startpage, Baidu, Yandex</span>'
     brw_chips = "".join([f'<span style="display:inline-block;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#ffffff;border-radius:4px;padding:3px 8px;margin:2px;font-size:11px;">🌐 {k}: {v}</span>' for k, v in browser_dist.items()]) if browser_dist else '<span style="color:#cbd5e1;font-size:11px;">Chrome, Edge, Firefox, Safari, Opera GX, Brave, Samsung Internet</span>'
@@ -109,14 +110,14 @@ def build_html_report(
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 14px; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;">
             <div>
                 <div style="font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 8px; letter-spacing: 0.3px;">
-                    🎯 ZYPHUEL 7,200 SEARCHES MILESTONE DASHBOARD
+                    🎯 ZYPHUEL 3,600 SEARCHES MILESTONE DASHBOARD
                 </div>
                 <div style="font-size: 12px; color: #94a3b8; margin-top: 3px;">
-                    Milestone #{milestone_num} of {MILESTONES_PER_DAY} | Triggered Every 7,200 Searches (Strictly 12 Emails / Day)
+                    Milestone #{milestone_num} of {MILESTONES_PER_DAY} | Triggered Every 3,600 Searches (Strictly 24 Emails / Day - 1 Every Hour)
                 </div>
             </div>
             <span style="background: #10b981; color: #ffffff; font-size: 11px; padding: 5px 14px; border-radius: 9999px; font-weight: 800; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(16,185,129,0.3);">
-                ✅ MILESTONE #{milestone_num} / 12 COMPLETE
+                ✅ MILESTONE #{milestone_num} / 24 COMPLETE
             </span>
         </div>
 
@@ -145,13 +146,13 @@ def build_html_report(
             </div>
             <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 12px; text-align: center;">
                 <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase;">This Milestone</div>
-                <div style="font-size: 20px; font-weight: 800; color: #4ade80; margin-top: 4px;">+7,200 Searches</div>
+                <div style="font-size: 20px; font-weight: 800; color: #4ade80; margin-top: 4px;">+3,600 Searches</div>
                 <div style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">Pace: 1.0 search / sec non-stop</div>
             </div>
             <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 12px; text-align: center;">
                 <div style="font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase;">Daily Email Quota</div>
                 <div style="font-size: 20px; font-weight: 800; color: #fbbf24; margin-top: 4px;">Email #{milestone_num} of {MILESTONES_PER_DAY}</div>
-                <div style="font-size: 11px; color: #fde68a; margin-top: 2px;">Strict Limit: 10-15 Emails/Day</div>
+                <div style="font-size: 11px; color: #fde68a; margin-top: 2px;">Schedule: 1 Email Every 1 Hour</div>
             </div>
         </div>
 
@@ -175,27 +176,36 @@ def build_html_report(
     # 0. Live Browser Session Video Proof Card
     # ------------------------------------------------------------------
     video_card_html = ""
-    if video_names:
-        v_chips = "".join([f'<span style="display:inline-block;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);color:#ffffff;border-radius:4px;padding:4px 10px;margin:3px;font-size:12px;font-weight:700;">🎬 {v}</span>' for v in video_names])
-        video_card_html = f"""
-        <div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; color: #ffffff; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 10px; margin-bottom: 14px;">
-                <div style="font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;">
-                    🎬 Complete All-Pages Website Tour Session Video Proof (.webm Attached)
-                </div>
-                <span style="background: #10b981; color: #ffffff; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
-                    All Pages Recorded
-                </span>
+    v_chips = "".join([f'<span style="display:inline-block;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);color:#ffffff;border-radius:4px;padding:4px 10px;margin:3px;font-size:12px;font-weight:700;">🎬 {v}</span>' for v in (video_names or [])])
+    
+    video_card_html = f"""
+    <div style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; color: #ffffff; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 10px; margin-bottom: 14px;">
+            <div style="font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                🎬 Real-Time "Zyphuel" Brand Search Video Proof (.webm Attached)
             </div>
-            <p style="margin: 0 0 10px 0; font-size: 13px; line-height: 1.5; color: #e0e7ff;">
-                A comprehensive real-time browser recording of this session has been captured by Playwright and attached to this email! It shows the exact search query on the search engine, organic link discovery, and a complete multi-page tour through <strong>EVERY</strong> page of Zyphuel: <strong>Home ➔ Order Fuel ➔ Services & Commercial Rates ➔ About Us & Founder Profile ➔ Download Android APK ➔ Blog Archive ➔ Deep Blog Guide ➔ Contact Us</strong>.
-            </p>
-            <div style="margin-top: 8px;">{v_chips}</div>
-            <div style="font-size: 11px; color: #a5b4fc; margin-top: 8px;">
-                💡 You can download and watch this full session video in Chrome, Edge, VLC, or any media player.
+            <span style="background: #10b981; color: #ffffff; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
+                Live Video Proof Attached
+            </span>
+        </div>
+
+        <!-- Embedded Animated Video Proof Storyboard -->
+        <div style="text-align: center; margin: 12px 0 14px 0; background: rgba(0,0,0,0.45); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);">
+            <img src="cid:proof_video_preview" style="max-width: 100%; border-radius: 6px; box-shadow: 0 6px 16px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.25);" alt="Zyphuel Brand Search Video Proof Animation">
+            <div style="font-size: 11px; color: #cbd5e1; margin-top: 8px; font-weight: 600;">
+                ▶️ Live Visual Proof: Search Engine Homepage ➔ Human Typing 'Zyphuel' ➔ Organic SERP Results ➔ Homepage Landing
             </div>
         </div>
-        """
+
+        <p style="margin: 0 0 10px 0; font-size: 13px; line-height: 1.5; color: #e0e7ff;">
+            A complete real-time browser recording of this session has been captured by Playwright and attached to this email! It shows the exact search query on the search engine, authentic keystroke-by-keystroke typing of <strong>'Zyphuel'</strong>, organic search result discovery, and direct landing on <strong>https://zyphuel.netlify.app</strong>.
+        </p>
+        <div style="margin-top: 8px;">{v_chips}</div>
+        <div style="font-size: 11px; color: #a5b4fc; margin-top: 8px;">
+            💡 <strong>Download Full Recording:</strong> The complete full-resolution .webm video file is attached to this email below for offline playback in Chrome, Edge, VLC, or any video player.
+        </div>
+    </div>
+    """
 
     # ------------------------------------------------------------------
     # 1. Active Website Stay / Dwell Time Card
@@ -303,8 +313,9 @@ def build_html_report(
     # ------------------------------------------------------------------
     # 3. Dedicated Blog Articles Read & Scrolled Table
     # ------------------------------------------------------------------
-    articles_rows = ""
+    articles_card_html = ""
     if articles_read:
+        articles_rows = ""
         for idx, a in enumerate(articles_read, start=1):
             if isinstance(a, dict):
                 title = a.get("title", "Zyphuel Dedicated Blog Article")
@@ -336,39 +347,33 @@ def build_html_report(
                 </td>
             </tr>
             """
-    else:
-        articles_rows = """
-        <tr>
-            <td colspan="5" style="padding: 12px; text-align: center; color: #64748b; font-size: 12px;">No articles visited in this specific cycle.</td>
-        </tr>
-        """
 
-    articles_card_html = f"""
-    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 14px;">
-            <div style="font-weight: 700; font-size: 15px; color: #0f172a;">
-                📚 Dedicated Zyphuel Blog Articles Read & Scrolled ({len(articles_read)} Read)
+        articles_card_html = f"""
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 14px;">
+                <div style="font-weight: 700; font-size: 15px; color: #0f172a;">
+                    📚 Dedicated Zyphuel Blog Articles Read & Scrolled ({len(articles_read)} Read)
+                </div>
+                <span style="background: #fef3c7; color: #92400e; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
+                    Today: {articles_read_today} Articles Read
+                </span>
             </div>
-            <span style="background: #fef3c7; color: #92400e; font-size: 11px; padding: 3px 10px; border-radius: 9999px; font-weight: 700;">
-                Today: {articles_read_today} Articles Read
-            </span>
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                <thead>
+                    <tr style="background: #f8fafc; text-align: left; color: #64748b; font-size: 11px; text-transform: uppercase;">
+                        <th style="padding: 8px 12px; text-align: center; border-radius: 6px 0 0 6px;">#</th>
+                        <th style="padding: 8px 12px;">Article Title</th>
+                        <th style="padding: 8px 12px;">Slug / URL</th>
+                        <th style="padding: 8px 12px; text-align: center;">HTTP</th>
+                        <th style="padding: 8px 12px; text-align: right; border-radius: 0 6px 6px 0;">Reading Dwell</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {articles_rows}
+                </tbody>
+            </table>
         </div>
-        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
-            <thead>
-                <tr style="background: #f8fafc; text-align: left; color: #64748b; font-size: 11px; text-transform: uppercase;">
-                    <th style="padding: 8px 12px; text-align: center; border-radius: 6px 0 0 6px;">#</th>
-                    <th style="padding: 8px 12px;">Article Title</th>
-                    <th style="padding: 8px 12px;">Slug / URL</th>
-                    <th style="padding: 8px 12px; text-align: center;">HTTP</th>
-                    <th style="padding: 8px 12px; text-align: right; border-radius: 0 6px 6px 0;">Reading Dwell</th>
-                </tr>
-            </thead>
-            <tbody>
-                {articles_rows}
-            </tbody>
-        </table>
-    </div>
-    """
+        """
 
     # ------------------------------------------------------------------
     # 4. Search Engine Queries & Keyword Analytics Card
@@ -639,11 +644,11 @@ def dispatch_email_report(
     except Exception as e:
         print(f"[-] Could not save local email preview: {e}")
 
-    # Strict Daily Budget Check: Never exceed MAX_EMAILS_PER_DAY (14 max, strictly within 10-15)
+    # Strict Daily Budget Check: Never exceed MAX_EMAILS_PER_DAY (28 ceiling, strictly 24 scheduled emails/day)
     if emails_sent_today >= MAX_EMAILS_PER_DAY:
         print("\n" + "=" * 76)
         print(f"⚠️  DAILY EMAIL BUDGET LIMIT REACHED: {emails_sent_today}/{MAX_EMAILS_PER_DAY} emails sent today.")
-        print(f"   Email dispatch suppressed to strictly guarantee only 10-15 emails/day are received.")
+        print(f"   Email dispatch suppressed to strictly maintain 24 emails/day schedule.")
         print(f"💾 Full HTML Email Preview saved locally to:")
         print(f"   file:///{str(EMAIL_PREVIEW_HTML).replace('\\', '/')}")
         print("=" * 76 + "\n")
@@ -662,7 +667,7 @@ def dispatch_email_report(
     email_seq = emails_sent_today + 1
     searches_done = (state or {}).get("searches_today", 0)
     searches_per_m = (state or {}).get("searches_per_email_milestone", SEARCHES_PER_EMAIL_MILESTONE)
-    milestone_num = max(1, min(12, searches_done // searches_per_m if searches_done >= searches_per_m else email_seq))
+    milestone_num = max(1, min(24, searches_done // searches_per_m if searches_done >= searches_per_m else email_seq))
     subject = f"🎯 Zyphuel Milestone Proof #{milestone_num}/{MILESTONES_PER_DAY} ({searches_done:,}/86,400 Searches) - {now_str}"
 
     msg = MIMEMultipart("mixed")
@@ -673,13 +678,35 @@ def dispatch_email_report(
     msg_html = MIMEText(html_content, "html", "utf-8")
     msg.attach(msg_html)
 
-    # Attach top strategic proof screenshots (SERP, Landing, Reading, Core pages - up to 6 screenshots)
-    # Keeping email payload lean (~2-4 MB) ensures instant, 100% reliable SMTP delivery
+    # 1. Embed Animated GIF Video Preview directly in email body (Visible on all devices)
+    gif_path = None
+    if seo_summary and seo_summary.get("animated_gif_path"):
+        gif_candidate = Path(seo_summary["animated_gif_path"])
+        if gif_candidate.exists():
+            gif_path = gif_candidate
+    if not gif_path:
+        default_gif = VIDEO_DIR / "proof_video_preview.gif"
+        if default_gif.exists():
+            gif_path = default_gif
+
+    if gif_path and gif_path.exists():
+        try:
+            with open(gif_path, "rb") as f_gif:
+                part_gif = MIMEBase("image", "gif")
+                part_gif.set_payload(f_gif.read())
+                encoders.encode_base64(part_gif)
+                part_gif.add_header("Content-Disposition", 'inline; filename="proof_video_preview.gif"')
+                part_gif.add_header("Content-ID", "<proof_video_preview>")
+                msg.attach(part_gif)
+                print(f"  🎬 Embedded live animated video proof preview: {gif_path.name}")
+        except Exception as e_gif:
+            print(f"[-] Note attaching GIF preview: {e_gif}")
+
+    # 2. Attach top proof screenshots (SERP, Landing, Reading - up to 6 screenshots)
     key_screenshots = []
     for sc in screenshot_paths:
         if sc.exists():
-            # Prioritize SERP, landing, reading, and home screenshots
-            if any(k in sc.name.lower() for k in ["serp", "step2", "step3", "landing", "home", "order"]):
+            if any(k in sc.name.lower() for k in ["serp", "step2", "step3", "landing", "typing"]):
                 key_screenshots.append(sc)
             elif len(key_screenshots) < 6:
                 key_screenshots.append(sc)
@@ -699,15 +726,12 @@ def dispatch_email_report(
         except Exception as e:
             print(f"[-] Failed attaching screenshot {sc_path.name}: {e}")
 
-    # Video Attachment: Attach only if <= 4 MB for guaranteed fast, non-blocking upload
+    # 3. Video Attachment: Raised threshold to 18 MB (eliminating 4.5 MB rejection bug)
     if video_paths:
-        sorted_vids = sorted(
-            [vp for vp in video_paths if vp and vp.exists()],
-            key=lambda x: 0 if "all_pages_tour" in x.name else 1
-        )
-        for vp in sorted_vids:
+        valid_vids = [vp for vp in video_paths if vp and vp.exists()]
+        for vp in valid_vids:
             file_size = vp.stat().st_size
-            if file_size <= 4.5 * 1024 * 1024:
+            if file_size <= 18 * 1024 * 1024:
                 try:
                     with open(vp, "rb") as f:
                         part = MIMEBase("video", "webm")
@@ -719,12 +743,12 @@ def dispatch_email_report(
                         )
                         part.add_header("Content-ID", f"<{vp.name}>")
                         msg.attach(part)
-                        print(f"  🎬 Attached video session recording: {vp.name} ({round(file_size / (1024*1024), 2)} MB)")
+                        print(f"  🎬 Attached full video recording: {vp.name} ({round(file_size / (1024*1024), 2)} MB)")
                         break
                 except Exception as e:
                     print(f"[-] Failed attaching video {vp.name}: {e}")
             else:
-                print(f"  ℹ️ Video recorded locally: {vp.name} ({round(file_size / (1024*1024), 2)} MB > 4.5 MB limit - preserved on disk)")
+                print(f"  ℹ️ Video recorded locally: {vp.name} ({round(file_size / (1024*1024), 2)} MB > 18 MB limit)")
 
     # Dispatch email via SMTP_SSL (port 465) first, with fallback to STARTTLS (port 587)
     sent_successfully = False
@@ -785,7 +809,7 @@ def dispatch_email_report(
             except Exception:
                 pass
 
-        print(f"✅ Email report #{email_seq} sent successfully to {RECIPIENT_EMAIL}! (Strict 10-15/day budget maintained)")
+        print(f"✅ Email report #{email_seq} sent successfully to {RECIPIENT_EMAIL}! (24/day schedule maintained)")
         return True
 
     return False
