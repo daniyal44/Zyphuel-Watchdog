@@ -28,7 +28,7 @@ $$\text{Time Between Emails} = \frac{3,600 \text{ searches}}{3,600 \text{ search
 
 * **Target Cadence**: Delivers exactly **24 emails per day** (1 email every hour).
 * **Hard Safety Cap**: `MAX_EMAILS_PER_DAY = 28`. Prevents inbox spam under any retry loop.
-* **Direct Video Proof Visibility**: In addition to attaching the full `.webm` video (up to 18 MB), the engine generates an animated GIF preview (`proof_video_preview.gif`) embedded directly inline (`cid:proof_video_preview`) so visual video proof is immediately visible in email clients without requiring external players.
+* **Direct Video Proof Visibility**: Automatically transcodes Playwright `.webm` recordings into universally playable **H.264 `.mp4`** videos (`video/mp4`) for native Gmail playback, and embeds an animated GIF preview (`proof_video_preview.gif`) inside a `multipart/related` MIME container (`cid:proof_video_preview`) so moving proof is immediately visible upon opening the email.
 
 ### 3. 🔍 Comprehensive Multi-Search Engine Network
 Searches rotate continuously across 12 search engines:
