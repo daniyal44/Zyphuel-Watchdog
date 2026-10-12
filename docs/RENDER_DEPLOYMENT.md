@@ -2,7 +2,7 @@
 
 This guide walks you through deploying the **Zyphuel Autonomous Watchdog & 86,400 Search Engine** on **Render.com** (100% Free Tier).
 
-Once deployed on Render, the system runs **24/7 non-stop in the cloud**, executing searches and sending milestone reports even when your laptop is completely turned off!
+Once deployed on Render, the system runs **24/7 non-stop in the cloud**, executing searches strictly for **`Zyphuel`** and sending **24 milestone reports per day (1 every hour)** even when your laptop is completely turned off!
 
 ---
 
@@ -41,7 +41,7 @@ Scroll down to the **Environment Variables** section and click **"Add Environmen
    **Value:** `m.daniyalkhan490@gmail.com`
 
 2. **Key:** `SMTP_PASSWORD`  
-   **Value:** `nvyzrxsbhibncijb` (Your Gmail App Password)
+   **Value:** *(Your Gmail App Password from `.env`)*
 
 3. **Key:** `RECIPIENT_EMAIL`  
    **Value:** `m.daniyalkhan490@gmail.com`
@@ -54,7 +54,7 @@ Scroll down to the **Environment Variables** section and click **"Add Environmen
 ### Step 5: Click "Deploy Web Service"
 Click the blue **"Deploy Web Service"** button at the bottom.
 
-* Render will pull your Docker image, install Chromium and dependencies, and launch:
+* Render will pull your Docker image, install Chromium and dependencies (`playwright`, `aiohttp`, `Pillow`, `imageio-ffmpeg`), and launch:
   `python zyphuel_auto_monitor.py --daemon`
 * Within 2–3 minutes, you will see:
   `==> Your service is live 🎉`
@@ -65,9 +65,9 @@ Click the blue **"Deploy Web Service"** button at the bottom.
 ## 🌟 What Happens After Deployment?
 
 1. **24/7 Non-Stop 86,400 Searches**:
-   The cloud server will continuously execute searches for `'Zyphuel'` across all 12 search engines and 12 browser profiles at 1 req/sec.
-2. **Milestone Email Delivery (12 Emails / Day)**:
-   Every 7,200 searches, Render will inspect the site and send your detailed milestone report to `m.daniyalkhan490@gmail.com`.
+   The cloud server will continuously execute searches strictly for `'Zyphuel'` across all 12 search engines and 12 browser profiles at 1 req/sec.
+2. **Hourly Milestone Email Delivery (24 Emails / Day)**:
+   Every 3,600 searches (every 1 hour), Render will inspect the homepage, generate the inline animated GIF preview and playable `.mp4` video, and send your detailed milestone report to `m.daniyalkhan490@gmail.com`.
 3. **Live Public Web Dashboard**:
    You can open your Render link (`https://zyphuel-watchdog.onrender.com`) on your phone or computer anytime to see a live visual progress bar and search count.
 4. **Laptop Can Be Powered Off 100%**:

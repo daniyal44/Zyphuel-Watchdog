@@ -1,13 +1,13 @@
-# ⚡ 86,400 Non-Stop Search Engine & 7,200 Milestone Engine
+# ⚡ 86,400 Non-Stop Search Engine & 3,600 Milestone Engine
 
 ## 1. Core Mandate
-The search engine is built to run 24 hours a day, 7 days a week without interruption. Its sole goal is to drive maximum search volume and organic algorithmic signals for **`Zyphuel`** across every major global and regional search engine.
+The search engine is built to run 24 hours a day, 7 days a week without interruption. Its sole goal is to drive maximum search volume and organic algorithmic signals strictly for **`Zyphuel`** across every major global and regional search engine. All internal website subpage links have been removed to focus 100% on pure brand search.
 
 ```
 Total Daily Searches  : 86,400 searches / day
 Search Frequency      : ~1.0 search / second continuous
-Target Keyword        : STRICTLY 'Zyphuel'
-Milestone Interval    : Every 7,200 searches (12 milestones / day)
+Target Keyword        : STRICTLY 'Zyphuel' (Brand Search Only)
+Milestone Interval    : Every 3,600 searches (24 milestones / day = 1 every hour)
 ```
 
 ---
@@ -52,12 +52,12 @@ Each query is wrapped in an authentic client environment to simulate genuine mul
 
 ---
 
-## 4. The 7,200 Search Milestone Detection Logic
+## 4. The 3,600 Search Milestone Detection Logic (24 Emails / Day)
 
 Inside `ZyphuelNonStopSearchEngine.run_continuous_loop`:
 
 ```python
-# Check milestone after every search
+# Check milestone after every search (3,600 searches = 1 hour)
 current_m = self.searches_today // self.searches_per_milestone
 last_m = self.last_milestone_searches // self.searches_per_milestone
 
@@ -68,26 +68,22 @@ if current_m > last_m and self.searches_today >= self.searches_per_milestone:
     # Trigger detailed milestone email report
     dispatch_email_report(
         run_number=current_m,
-        total_runs_day=self.milestones_per_day, # 12
+        total_runs_day=self.milestones_per_day, # 24
         ...
     )
 ```
 
-### Milestone Schedule Table:
-| Milestone | Cumulative Searches | % of Daily Target | Scheduled Time (Approx.) |
+### Hourly Milestone Schedule Table (24 Milestones / Day):
+| Milestone | Cumulative Searches | % of Daily Target | Scheduled Time (Hourly) |
 |---|---|---|---|
-| **#1** | 7,200 | 8.33% | 02:00:00 (2 hours) |
-| **#2** | 14,400 | 16.67% | 04:00:00 (4 hours) |
-| **#3** | 21,600 | 25.00% | 06:00:00 (6 hours) |
-| **#4** | 28,800 | 33.33% | 08:00:00 (8 hours) |
-| **#5** | 36,000 | 41.67% | 10:00:00 (10 hours) |
-| **#6** | 43,200 | 50.00% | 12:00:00 (12 hours) |
-| **#7** | 50,400 | 58.33% | 14:00:00 (14 hours) |
-| **#8** | 57,600 | 66.67% | 16:00:00 (16 hours) |
-| **#9** | 64,800 | 75.00% | 18:00:00 (18 hours) |
-| **#10** | 72,000 | 83.33% | 20:00:00 (20 hours) |
-| **#11** | 79,200 | 91.67% | 22:00:00 (22 hours) |
-| **#12** | 86,400 | 100.00% | 24:00:00 (Midnight) |
+| **#1** | 3,600 | 4.17% | Hour 01:00 |
+| **#2** | 7,200 | 8.33% | Hour 02:00 |
+| **#3** | 10,800 | 12.50% | Hour 03:00 |
+| **#4** | 14,400 | 16.67% | Hour 04:00 |
+| **#6** | 21,600 | 25.00% | Hour 06:00 |
+| **#12** | 43,200 | 50.00% | Hour 12:00 |
+| **#18** | 64,800 | 75.00% | Hour 18:00 |
+| **#24** | 86,400 | 100.00% | Hour 24:00 (Midnight) |
 
 ---
 
@@ -101,7 +97,7 @@ if current_m > last_m and self.searches_today >= self.searches_per_milestone:
   ```bash
   python search_engine_promoter.py --count 50
   ```
-- **Run 24/7 Full Daemon (Search Engine + Watchdog)**:
+- **Run 24/7 Full Daemon (Search Engine + Hourly Watchdog)**:
   ```bash
   python zyphuel_auto_monitor.py --daemon
   ```

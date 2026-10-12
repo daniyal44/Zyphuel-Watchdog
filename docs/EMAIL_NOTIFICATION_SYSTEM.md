@@ -1,4 +1,4 @@
-# 📧 Email Notification System & 7,200 Search Milestone Reports
+# 📧 Email Notification System & 3,600 Search Milestone Reports (24 Emails / Day)
 
 ## 1. Overview
 The email system delivers executive-grade monitoring and SEO progress reports to:
@@ -11,76 +11,63 @@ The email system delivers executive-grade monitoring and SEO progress reports to
 
 The user directive requires:
 1. Non-stop searches totaling **86,400 per day** ($1\text{ search/sec}$).
-2. An email sent after **every 7,200 searches**.
-3. Daily email count strictly within **10–15 emails per day**.
+2. An email sent after **every 3,600 searches** (every 1 hour).
+3. Daily email target of **exactly 24 emails per day**.
 
 $$\text{Daily Searches} = 86,400$$
-$$\text{Searches Per Milestone} = 7,200$$
+$$\text{Searches Per Milestone} = 3,600$$
 
-$$\text{Daily Total Emails} = \frac{86,400}{7,200} = \mathbf{12 \text{ Emails / Day}}$$
-$$\text{Time Interval} = \frac{7,200 \text{ searches}}{3,600 \text{ searches/hour}} = \mathbf{2 \text{ Hours (120 Minutes)}}$$
+$$\text{Daily Total Emails} = \frac{86,400}{3,600} = \mathbf{24 \text{ Emails / Day}}$$
+$$\text{Time Interval} = \frac{3,600 \text{ searches}}{3,600 \text{ searches/hour}} = \mathbf{1 \text{ Hour (60 Minutes)}}$$
 
-> **Conclusion**: The milestone trigger delivers exactly 12 emails across 24 hours, perfectly respecting the 10–15 emails/day budget!
+> **Conclusion**: The milestone trigger delivers exactly 24 emails across 24 hours (1 email every hour)!
 
 ---
 
 ## 3. Strict Quota Enforcement & Anti-Spam Guard
 
-To guarantee that the user's inbox is never flooded under any failure or retry loop:
-* **Target Daily Emails**: 12 emails / day.
-* **Hard Safety Cap**: `MAX_EMAILS_PER_DAY = 14`.
-* **Behavior on Cap Reached**: If `emails_sent_today >= 14`, the dispatcher logs:
-  `⚠️ DAILY EMAIL BUDGET LIMIT REACHED: 14/14 emails sent today.`
-  It writes the report to [`latest_email_proof.html`](file:///d:/Games/New%20folder-web/work/latest_email_proof.html) and suppresses SMTP dispatch.
+To guarantee reliable delivery of all 24 daily emails without runaway loops:
+* **Target Daily Emails**: 24 emails / day.
+* **Hard Safety Cap**: `MAX_EMAILS_PER_DAY = 28`.
+* **Behavior on Cap Reached**: If `emails_sent_today >= 28`, the dispatcher writes the report to [`latest_email_proof.html`](file:///d:/Games/New%20folder-web/work/latest_email_proof.html) and suppresses SMTP dispatch.
 * **Midnight Reset**: At `00:00:00`, `emails_sent_today` automatically resets to 0.
 
 ---
 
-## 4. Email HTML Report Components
+## 4. Video Proof & RFC 2387 `multipart/related` MIME Packaging
 
-Every milestone report is styled with a modern, high-contrast executive theme:
-
-1. **Header & Milestone Badge**:
-   - Title: `🎯 ZYPHUEL 7,200 SEARCHES MILESTONE DASHBOARD`
-   - Subtitle: `Milestone #X of 12 | Triggered Every 7,200 Searches (Strictly 12 Emails / Day)`
-   - Status: `✅ MILESTONE #X / 12 COMPLETE`
-
-2. **Progress Bar**:
-   - Gradient bar showing percentage of 86,400 searches completed ($0\% \dots 100\%$).
-   - Current count vs next milestone target.
-
-3. **Metrics Cards**:
-   - **Search Query**: `'Zyphuel'` (Exclusive brand focus).
-   - **This Milestone**: `+7,200 Searches` (1 search/sec pace).
-   - **Email Quota**: `Email #X of 12` (Strict budget preserved).
-
-4. **Multi-Engine Distribution**:
-   - Chips showing exact search counts on Google PK, Bing, DuckDuckGo, Yahoo, Ecosia, Baidu, Startpage, etc.
-
-5. **Multi-Browser Distribution**:
-   - Chips showing simulated traffic from Chrome, Edge, Firefox, Safari, Samsung Internet, and Opera GX.
-
-6. **Active Dwell Time & Navigation Trail**:
-   - Simulated human reading time (15–28 seconds per session).
-   - Click-by-click trail recording search engine entry, landing page, and internal link traversal.
-
-7. **All 22 Monitored Routes Status**:
-   - Full status table (HTTP 200), latency in seconds, and console error counts.
-
-8. **Proof Attachments**:
-   - Google SERP screenshot proving `'Zyphuel'` was searched.
-   - Website landing page proof screenshot.
-   - Dwell reading screenshot.
+1. **Playable H.264 `.mp4` Video Attachment**:
+   - Raw Playwright `.webm` recordings cannot be played by Gmail's Google Drive previewer (*"There was a problem while playing this video"*).
+   - The system automatically converts every recording to universal **MP4 (H.264 / `yuv420p` / `+faststart`)** using `imageio-ffmpeg`.
+   - The `.mp4` file (~1 MB) plays natively and immediately inside Gmail on desktop and mobile!
+2. **Inline Animated GIF Video Preview (`cid:proof_video_preview`)**:
+   - Compiled from sequential session screenshots (`proof_video_preview.gif`) and embedded inside a `multipart/related` MIME container so it animates directly inside the email body upon opening.
 
 ---
 
-## 5. SMTP Connection & Delivery Strategy
+## 5. Email HTML Report Components
 
-The dispatcher implements a 3-tier resilient delivery strategy:
+1. **Header & Milestone Badge**:
+   - Title: `🎯 ZYPHUEL 3,600 SEARCHES MILESTONE DASHBOARD`
+   - Subtitle: `Milestone #X of 24 | Triggered Every 3,600 Searches (Strictly 24 Emails / Day - 1 Every Hour)`
+   - Status: `✅ MILESTONE #X / 24 COMPLETE`
+2. **Live Video Proof Card**:
+   - Inline animated GIF storyboard + `.mp4` video attachment badge.
+3. **Progress Bar & Metrics Cards**:
+   - **Search Query**: `'Zyphuel'` (Exclusive brand focus).
+   - **This Milestone**: `+3,600 Searches` (1 search/sec pace).
+   - **Email Quota**: `Email #X of 24` (Schedule: 1 Email Every 1 Hour).
+4. **Multi-Engine & Multi-Browser Distribution**:
+   - Chips showing search counts across 12 search engines and 12 browser profiles.
+5. **Active Dwell Time & Navigation Trail**:
+   - Simulated human reading time and organic SERP click trail.
+6. **Homepage Verification & Inline Screenshot Proofs**:
+   - HTTP 200 status, load time, and inline SERP + Homepage landing screenshots.
+
+---
+
+## 6. SMTP Connection & Delivery Strategy
+
 1. **Tier 1 (Primary)**: `smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=45)`
-   - Direct encrypted SSL connection from byte 0.
-   - Eliminates STARTTLS socket dropouts on Windows.
 2. **Tier 2 (Fallback)**: `smtplib.SMTP("smtp.gmail.com", 587, timeout=45)` with `server.starttls()`
-   - Used if port 465 is blocked by network firewalls.
-3. **Tier 3 (Payload Safeguard)**:
-   - If an attachment causes socket timeouts, the dispatcher automatically strips heavy media and retries with pure HTML + top screenshots, guaranteeing 100% inbox delivery.
+3. **Tier 3 (Payload Safeguard)**: Lightweight HTML fallback if network instability occurs.

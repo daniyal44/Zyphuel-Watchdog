@@ -917,8 +917,8 @@ class ZyphuelNonStopSearchEngine:
         self.engine_counts[engine_name] = self.engine_counts.get(engine_name, 0) + 1
         self.browser_counts[browser_name] = self.browser_counts.get(browser_name, 0) + 1
 
-        # Periodic flush (every 20 searches or 15 seconds)
-        if (self.searches_today % 20 == 0) or (time.time() - self.last_flush_time > 15):
+        # Periodic flush (every 600 searches or 10 minutes to keep git working tree clean)
+        if (self.searches_today % 600 == 0) or (time.time() - self.last_flush_time > 600):
             self._flush_state()
 
         return success

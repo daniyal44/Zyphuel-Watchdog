@@ -54,9 +54,9 @@ Rotates realistic headers, User-Agents, and `sec-ch-ua` platform hints across:
 - Brave Browser (Windows)
 - Samsung Internet (Android)
 
-### 5. 📑 360° Site Health & Route Inspection
-- Inspects all 22 Zyphuel endpoints (10 Main Pages + 6 Dedicated Blog Articles + 1 404 Handler + 3 Technical Feeds + search endpoints).
-- Playwright Chromium records SERP screenshots, site landing proofs, reading dwell time, and live session videos.
+### 5. 🎬 Real-Time Video Proof & Homepage Verification
+- Verifies live availability of the main Zyphuel homepage (`https://zyphuel.netlify.app/`).
+- Playwright Chromium records SERP screenshots, homepage landing proofs, reading dwell time, an inline animated GIF storyboard (`proof_video_preview.gif`), and playable **H.264 `.mp4`** session videos.
 
 ---
 
@@ -66,9 +66,9 @@ The project includes an exhaustive technical documentation suite inside [`docs/`
 
 * 📖 [**Documentation Master Index**](file:///d:/Games/New%20folder-web/work/docs/INDEX.md)
 * 🏗️ [**System Architecture & Data Flow**](file:///d:/Games/New%20folder-web/work/docs/SYSTEM_ARCHITECTURE.md)
-* ⚡ [**86,400 Search Engine & 7,200 Milestone Engine**](file:///d:/Games/New%20folder-web/work/docs/SEARCH_ENGINE_86400.md)
-* 📧 [**Email Notification & Milestone Calculation Guide**](file:///d:/Games/New%20folder-web/work/docs/EMAIL_NOTIFICATION_SYSTEM.md)
-* 🌐 [**Browser Inspector & Route Health Verification**](file:///d:/Games/New%20folder-web/work/docs/BROWSER_INSPECTOR.md)
+* ⚡ [**86,400 Search Engine & 3,600 Milestone Engine**](file:///d:/Games/New%20folder-web/work/docs/SEARCH_ENGINE_86400.md)
+* 📧 [**Email Notification & 24 Emails/Day System**](file:///d:/Games/New%20folder-web/work/docs/EMAIL_NOTIFICATION_SYSTEM.md)
+* 🌐 [**Browser Inspector & Pure Brand Search Verification**](file:///d:/Games/New%20folder-web/work/docs/BROWSER_INSPECTOR.md)
 * 🖥️ [**Windows Automation, Task Scheduler & Batch Scripts**](file:///d:/Games/New%20folder-web/work/docs/WINDOWS_AUTOMATION.md)
 * 🗂️ [**Files & Folders Complete Directory Map**](file:///d:/Games/New%20folder-web/work/docs/FILES_AND_FOLDERS_MAP.md)
 * 🧠 [**Master Project Memory**](file:///d:/Games/New%20folder-web/work/PROJECT_MEMORY.md)
@@ -79,9 +79,9 @@ The project includes an exhaustive technical documentation suite inside [`docs/`
 
 ### Launch Interactive Menu:
 Double-click [`start_zyphuel_247_nonstop.bat`](file:///d:/Games/New%20folder-web/work/start_zyphuel_247_nonstop.bat) to choose:
-1. **Full 24/7 Daemon**: 86,400 searches/day + 12 milestone emails/day.
-2. **Search-Only Mode**: 24/7 continuous search loop (1 search/sec).
-3. **Single Inspection Cycle**: Immediate site inspection with email proof.
+1. **Full 24/7 Daemon**: 86,400 searches/day + 24 milestone emails/day (1 every hour).
+2. **Search-Only Mode**: 24/7 continuous search loop (1 search/sec strictly for `'Zyphuel'`).
+3. **Single Inspection Cycle**: Immediate search & homepage inspection with MP4/GIF email proof.
 
 ### Check Status & State:
 Double-click [`check_watchdog_status.bat`](file:///d:/Games/New%20folder-web/work/check_watchdog_status.bat) to inspect Task Scheduler state and real-time search progress.

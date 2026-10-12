@@ -78,10 +78,11 @@ echo [i] Repository    : %CD%
 echo [i] Target Branch : %CURRENT_BRANCH%
 echo.
 
-:: 5. Stage all changes
-echo [1/3] Staging all files (git add -A)...
+:: 5. Stage all changes (explicitly including monitor_state.json)
+echo [1/3] Staging all files (git add -A + monitor_state.json)...
 if exist ".git\index.lock" del /f /q ".git\index.lock" >nul 2>nul
 git add -A
+if exist "monitor_state.json" git add -f "monitor_state.json" >nul 2>nul
 
 :: 6. Commit changes if any exist
 echo [2/3] Creating commit...
@@ -111,6 +112,7 @@ if errorlevel 1 (
 :: Re-stage and commit if monitor_state.json changed during sync
 if exist ".git\index.lock" del /f /q ".git\index.lock" >nul 2>nul
 git add -A
+if exist "monitor_state.json" git add -f "monitor_state.json" >nul 2>nul
 git diff --cached --quiet
 if errorlevel 1 (
     git commit -m "chore(sync): post-merge state sync on %DATE%" >nul 2>nul
@@ -137,9 +139,19 @@ echo ==============================================================
 goto :END
 
 :PUSH_SUCCESS
+:: If background 24/7 search daemon updated monitor_state.json during the network push window, sync it immediately
+if exist "monitor_state.json" (
+    git diff --quiet -- "monitor_state.json" >nul 2>nul
+    if errorlevel 1 (
+        echo [i] Syncing live monitor_state.json update written during push...
+        git add -f "monitor_state.json" >nul 2>nul
+        git commit -m "chore(state): sync live monitor_state.json" >nul 2>nul
+        git push origin %CURRENT_BRANCH% >nul 2>nul
+    )
+)
 echo.
 echo ==============================================================
-echo  [SUCCESS] Code successfully pushed to GitHub!
+echo  [SUCCESS] Code & monitor_state.json pushed to GitHub!
 echo ==============================================================
 for /f "delims=" %%s in ('git rev-parse --short HEAD 2^>nul') do echo  Latest Commit SHA : %%s
 echo  Remote URL        : https://github.com/daniyal44/Zyphuel-Watchdog
