@@ -63,38 +63,24 @@ def generate_smart_seo_query(preferred_tier: str = None) -> Dict[str, str]:
 # ----------------------------------------------------------------------
 SEO_SEARCH_ENGINES = [
     {
-        "name": "Google PK",
-        "home_url": "https://www.google.com.pk",
-        "search_input_selector": "textarea[name='q'], input[name='q']",
-        "url_template": "https://www.google.com.pk/search?q={query}&gl=pk&hl=en",
-        "result_selector": "a[href*='zyphuel.netlify.app']",
-    },
-    {
-        "name": "Google Global",
-        "home_url": "https://www.google.com",
-        "search_input_selector": "textarea[name='q'], input[name='q']",
-        "url_template": "https://www.google.com/search?q={query}&gl=pk",
-        "result_selector": "a[href*='zyphuel.netlify.app']",
-    },
-    {
         "name": "Bing",
         "home_url": "https://www.bing.com",
         "search_input_selector": "input[name='q'], textarea[name='q']",
-        "url_template": "https://www.bing.com/search?q={query}&cc=pk",
+        "url_template": "https://www.bing.com/search?q={query}",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Brave Search",
+        "home_url": "https://search.brave.com",
+        "search_input_selector": "input[name='q']",
+        "url_template": "https://search.brave.com/search?q={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
         "name": "DuckDuckGo",
-        "home_url": "https://duckduckgo.com",
+        "home_url": "https://html.duckduckgo.com/html/",
         "search_input_selector": "input[name='q']",
         "url_template": "https://html.duckduckgo.com/html/?q={query}",
-        "result_selector": "a[href*='zyphuel.netlify.app']",
-    },
-    {
-        "name": "Yahoo Search",
-        "home_url": "https://search.yahoo.com",
-        "search_input_selector": "input[name='p']",
-        "url_template": "https://search.yahoo.com/search?p={query}",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
@@ -105,10 +91,24 @@ SEO_SEARCH_ENGINES = [
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {
-        "name": "Brave Search",
-        "home_url": "https://search.brave.com",
-        "search_input_selector": "input[name='q']",
-        "url_template": "https://search.brave.com/search?q={query}",
+        "name": "Startpage",
+        "home_url": "https://www.startpage.com",
+        "search_input_selector": "input[name='query'], input[name='q']",
+        "url_template": "https://www.startpage.com/sp/search?query={query}",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Google Global",
+        "home_url": "https://www.google.com",
+        "search_input_selector": "textarea[name='q'], input[name='q']",
+        "url_template": "https://www.google.com/search?q={query}&gl=pk",
+        "result_selector": "a[href*='zyphuel.netlify.app']",
+    },
+    {
+        "name": "Google PK",
+        "home_url": "https://www.google.com.pk",
+        "search_input_selector": "textarea[name='q'], input[name='q']",
+        "url_template": "https://www.google.com.pk/search?q={query}&gl=pk&hl=en",
         "result_selector": "a[href*='zyphuel.netlify.app']",
     },
     {

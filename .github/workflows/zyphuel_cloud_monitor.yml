@@ -8,13 +8,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: zyphuel-cloud-watchdog
+  cancel-in-progress: false
 
 jobs:
   inspect-and-report:
     name: Cloud Browser Inspection & 86,400 SEO Engine
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
 
     steps:
       - name: Checkout Code
@@ -47,7 +51,14 @@ jobs:
           SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
           SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
         run: |
-          python zyphuel_auto_monitor.py --single-run
+          xvfb-run -a python zyphuel_auto_monitor.py --single-run
+
+      - name: Persist Monitor State & Progress
+        if: always()
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Automated 24/7 Watchdog State Sync [skip ci]"
+          file_pattern: 'monitor_state.json'
 
       - name: Archive Proof Screenshots, State & HTML Report
         if: always()
@@ -59,4 +70,3 @@ jobs:
             latest_email_proof.html
             monitor_state.json
           retention-days: 7
-

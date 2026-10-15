@@ -182,7 +182,16 @@ async def run_playwright_suite(
     print("=" * 76)
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=headless)
+        browser = await p.chromium.launch(
+            headless=headless,
+            args=[
+                "--disable-blink-features=AutomationControlled",
+                "--no-sandbox",
+                "--disable-setuid-sandbox",
+                "--disable-infobars",
+                "--disable-dev-shm-usage"
+            ]
+        )
 
         # Phase 1: Search Engine (Google/Bing) Promotion & Session Video Recording
         VIDEO_DIR.mkdir(parents=True, exist_ok=True)
